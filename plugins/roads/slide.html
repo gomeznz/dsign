@@ -1,0 +1,30 @@
+{% set events = data.events if data else [] %}
+<div class="rd-s rd-n{{ [events|length, 4]|min }}">
+  <div class="rd-head">{{ "Road closures" if settings.show == "closed" else "Road events" }} <span>NZTA state highways</span></div>
+  {% if events %}
+  <div class="rd-list">
+    {% for e in events[:4] %}
+    <div class="rd-item{{ ' rd-closed' if e.closed }}">
+      <div class="rd-where">{{ e.where or e.what }}</div>
+      <div class="rd-meta">{% if e.impact %}<b>{{ e.impact }}</b>{% endif %}{% if e.what and e.where %}{% if e.impact %} · {% endif %}{{ e.what }}{% endif %}{% if e.until %} · {{ e.until }}{% endif %}</div>
+      {% if events|length < 3 %}{% if e.detour %}<div class="rd-text">Detour: {{ e.detour }}</div>{% elif e.comments %}<div class="rd-text">{{ e.comments }}</div>{% endif %}{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if data.total > 4 %}<div class="rd-more">and {{ data.total - 4 }} more</div>{% endif %}
+  {% else %}<div class="rd-clear">No state highway closures reported in this region.</div>{% endif %}
+</div>
+<style>
+.rd-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw; display: flex; flex-direction: column; gap: 2.5vh; }
+.rd-s .rd-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; display: flex; justify-content: space-between; }
+.rd-s .rd-head span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.rd-s .rd-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.5vh; }
+.rd-s .rd-item { border-left: 1.2vh solid #f2b705; padding: 1vh 0 1vh 2vw; }
+.rd-s .rd-closed { border-color: #c62828; }
+.rd-s .rd-where { font-size: 4.6vh; font-weight: 700; line-height: 1.15; }
+.rd-s .rd-meta { font-size: 3vh; opacity: .85; margin-top: .6vh; }
+.rd-s .rd-text { font-size: 2.8vh; line-height: 1.3; opacity: .8; margin-top: 1vh; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rd-s.rd-n1 .rd-where { font-size: 6.5vh; } .rd-s.rd-n1 .rd-meta { font-size: 3.8vh; } .rd-s.rd-n1 .rd-text { font-size: 3.4vh; }
+.rd-s .rd-more { font-size: 2.8vh; opacity: .65; }
+.rd-s .rd-clear { flex: 1; display: flex; align-items: center; font-size: 5vh; opacity: .85; }
+</style>

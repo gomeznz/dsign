@@ -170,7 +170,22 @@
         if (f.type === "select") input = el("select", {}, f.options.map(function (o) { return el("option", { value: o[0], text: o[1], selected: v === o[0] }); }));
         else if (f.type === "textarea") { input = el("textarea", {}); input.value = v; }
         else if (f.type === "checkbox") input = el("input", { type: "checkbox", checked: v === "1" });
-        else input = el("input", { type: f.type === "number" ? "number" : f.type === "time" ? "time" : "text", value: v });
+        else if (f.type === "image") {
+          input = el("div", { class: "imgfield" }, [
+            v ? el("img", { src: "/media/" + v }) : el("span", { class: "muted", text: "No picture" }),
+            el("button", { class: "small", text: v ? "Replace" : "Choose picture", onclick: function () { picker.click(); } }),
+            v ? el("button", { class: "small danger", text: "Remove", onclick: function () {
+              api("DELETE", "/api/admin/plugins/" + p.id + "/image/" + f.key).then(load).catch(fail); } }) : null
+          ]);
+          var picker = el("input", { type: "file", accept: "image/*", hidden: true, onchange: function () {
+            if (!this.files.length) return;
+            var fd = new FormData(); fd.append("file", this.files[0]);
+            api("POST", "/api/admin/plugins/" + p.id + "/image/" + f.key, fd, true)
+              .then(function () { toast("Picture saved."); load(); }).catch(fail);
+          } });
+          input.appendChild(picker);
+        }
+        else input = el("input", { type: { number: "number", time: "time", date: "date" }[f.type] || "text", value: v });
         inputs[f.key] = input;
         var lab = f.type === "checkbox"
           ? el("label", { class: "check" }, [input, f.label])
@@ -190,7 +205,7 @@
         grid,
         el("button", { class: "primary", text: "Save", onclick: function () {
           var settings = {};
-          p.fields.forEach(function (f) { var i = inputs[f.key]; settings[f.key] = f.type === "checkbox" ? (i.checked ? "1" : "0") : i.value; });
+          p.fields.forEach(function (f) { if (f.type === "image") return; var i = inputs[f.key]; settings[f.key] = f.type === "checkbox" ? (i.checked ? "1" : "0") : i.value; });
           api("POST", "/api/admin/plugins/" + p.id, { zone: inputs.__zone ? inputs.__zone.value : "", settings: settings,
             colours: { custom: cOn.checked, bg: cBg.value, fg: cFg.value } })
             .then(function () { toast("Saved. The screen updates within 30 seconds."); setTimeout(load, 2500); }).catch(fail);

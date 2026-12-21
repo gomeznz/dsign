@@ -1,0 +1,4 @@
+{% if data and data.days %}{% set d = data.days[0] %}
+<div class="hol-w"><span class="hol-lbl">Next public holiday:</span> <b>{{ d.name }}</b>, {{ d.label }}</div>
+{% else %}<div class="hol-w"></div>{% endif %}
+<style>.hol-w { white-space: nowrap; } .hol-w .hol-lbl { opacity: .75; }</style>

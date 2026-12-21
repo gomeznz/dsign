@@ -1,0 +1,4 @@
+{% from "_script.html" import script with context %}
+<div class="cd-w"><b><span class="cd-num"></span> <span class="cd-unit"></span></b> <span class="cd-until">until</span> {{ settings.title }}</div>
+{{ script() }}
+<style>.cd-w { white-space: nowrap; } .cd-w .cd-until { opacity: .75; } .cd-w.cd-word .cd-until { display: none; }</style>

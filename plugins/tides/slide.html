@@ -1,0 +1,31 @@
+{% from "_script.html" import script with context %}
+<div class="td-s">
+  <div class="td-col">
+    <div class="td-head">Tides at {{ data.port if data else settings.port }}</div>
+    <div class="td-list"></div>
+  </div>
+  {% if data and data.sea %}
+  <div class="td-col td-sea">
+    <div class="td-head">Sea conditions</div>
+    <div class="td-item"><span>Wind</span>{{ data.sea.wind_dir }} {{ data.sea.wind }} knots<small>gusting {{ data.sea.gust }}</small></div>
+    {% if data.sea.wave is defined %}
+    <div class="td-item"><span>Waves</span>{{ data.sea.wave }} m<small>from the {{ data.sea.wave_dir }}, every {{ data.sea.period }} s</small></div>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="td-foot">Tide predictions: LINZ. {% if data and data.sea %}Wind and waves: Open-Meteo forecast. {% endif %}Not for navigation.</div>
+</div>
+{{ script(6) }}
+<style>
+.td-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw 3vh; display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr auto; gap: 2vh 5vw; }
+.td-s .td-col:only-of-type, .td-s .td-col:first-child:nth-last-child(2) { grid-column: 1 / -1; }
+.td-s .td-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2vh; }
+.td-s .td-row { display: grid; grid-template-columns: 4.2em 5.8em 1fr auto; column-gap: .6em; white-space: nowrap; align-items: baseline; font-size: 4vh; padding: 1.3vh 1.2vw; border-radius: 1.2vh; font-variant-numeric: tabular-nums; }
+.td-s .td-next { font-weight: 700; background: color-mix(in srgb, currentColor 12%, transparent); }
+.td-s .td-high .td-type { color: #4db5ff; } .td-s .td-low .td-type { color: #f2b705; }
+.td-s .td-day { opacity: .7; font-size: .8em; }
+.td-s .td-item { font-size: 6vh; font-weight: 700; margin-bottom: 4vh; line-height: 1.15; }
+.td-s .td-item span { display: block; font-size: 2.6vh; font-weight: 400; opacity: .65; }
+.td-s .td-item small { display: block; font-size: 3vh; font-weight: 400; opacity: .8; }
+.td-s .td-foot { grid-column: 1 / -1; font-size: 2.1vh; opacity: .55; }
+</style>

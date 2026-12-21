@@ -57,7 +57,9 @@ DESCRIPTION = "High and low tide times."
 INTERVAL = 3600          # seconds between fetches
 
 # The admin page builds the settings form from this list.
-# Types: text, number, time ("HH:MM"), select (with options), textarea,
+# Types: text, number, time ("HH:MM"), date ("YYYY-MM-DD"), image (an
+# uploaded picture; the value is a file name under /media/), select (with
+# options), textarea,
 # checkbox ("1"/"0"). Add "newline": True to start a field on a new row.
 SETTINGS = [
     {"key": "port", "label": "Port", "type": "text", "default": "Bluff"},
@@ -71,6 +73,14 @@ def fetch(settings):
 ```
 `fetch` is optional; leave it out for plug-ins that need no data (see `clock`).
 
+Two more optional pieces in `plugin.py`:
+
+- `active(settings, data)`: return `False` when there is nothing worth
+  showing. The player then skips the slide and drops the plug-in from the
+  bars until it returns `True` again (see `notices`, `warnings`, `roads`).
+- Any other function: templates can call it as `plugin.name(...)` (see
+  `notices`, which builds its list with `plugin.current(settings)`).
+
 **slide.html** (full-screen slide) and/or **widget.html** (bar item)
 
 These are Jinja templates. They receive `data` (what `fetch` returned, or
@@ -79,6 +89,9 @@ These are Jinja templates. They receive `data` (what `fetch` returned, or
 <div class="tides-s">Next high tide at {{ settings.port }}: {{ data.next_high }}</div>
 <style>.tides-s { font-size: 8vh; padding: 10vh; }</style>
 ```
+Templates also get `now` (the Pi's date and time). On the screen, `qrcode()`
+is available for drawing QR codes (see `plugins/qrcode`).
+
 Prefix CSS classes with the plug-in name so plug-ins don't clash, and size
 things in `vh`/`vw` so they scale to the screen. A `<script>` in a template
 runs on the screen; see `plugins/clock` for the pattern.

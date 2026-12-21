@@ -1,0 +1,25 @@
+<div class="qr-s">
+  <div class="qr-code"></div>
+  <div class="qr-text"><div class="qr-head">{{ settings.heading }}</div>{% if settings.caption %}<div class="qr-cap">{{ settings.caption }}</div>{% endif %}
+    <div class="qr-how">Point your phone's camera at the code</div></div>
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling, box = root.querySelector(".qr-code");
+  try {
+    var qr = qrcode(0, "M");            // provided by the player (static/vendor/qrcode.js)
+    qr.addData({{ settings.url|tojson }});
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+  } catch (e) { box.textContent = "This address is too long for a QR code."; }
+})();
+</script>
+<style>
+.qr-s { height: 100%; box-sizing: border-box; padding: 6vh 6vw; display: flex; align-items: center; justify-content: center; gap: 6vw; }
+.qr-s .qr-code { flex: 0 0 auto; height: min(62vh, 38vw); aspect-ratio: 1; background: #fff; color: #000; border-radius: 2.5vh; padding: 1.5vh; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 3vh; text-align: center; }
+.qr-s .qr-code svg { width: 100%; height: 100%; display: block; }
+.qr-s .qr-text { min-width: 0; }
+.qr-s .qr-head { font-size: 7vh; font-weight: 700; line-height: 1.1; }
+.qr-s .qr-cap { font-size: 4.6vh; margin-top: 2.5vh; overflow-wrap: anywhere; }
+.qr-s .qr-how { font-size: 3.2vh; opacity: .65; margin-top: 4vh; }
+</style>

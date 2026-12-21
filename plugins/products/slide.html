@@ -1,0 +1,32 @@
+{% set cards = plugin.cards(settings) %}
+<div class="prd-s">
+  {% for c in cards %}
+  <div class="prd-card{{ '' if c.image else ' prd-noimg' }}" hidden>
+    {% if c.image %}<div class="prd-pic"><img src="/media/{{ c.image }}" alt=""></div>{% endif %}
+    <div class="prd-body">
+      {% if settings.heading %}<div class="prd-head">{{ settings.heading }}</div>{% endif %}
+      <div class="prd-name">{{ c.name }}</div>
+      {% if c.text %}<div class="prd-text">{% for line in c.text.splitlines() %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<script>
+(function () {
+  var cards = document.currentScript.previousElementSibling.querySelectorAll(".prd-card");
+  if (!cards.length) return;
+  window.__dsignProduct = ((window.__dsignProduct === undefined ? -1 : window.__dsignProduct) + 1) % cards.length;
+  cards[window.__dsignProduct].hidden = false;
+})();
+</script>
+<style>
+.prd-s { height: 100%; }
+.prd-s .prd-card { height: 100%; box-sizing: border-box; padding: 5vh 5vw; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; }
+.prd-s .prd-card[hidden] { display: none; }
+.prd-s .prd-noimg { grid-template-columns: 1fr; text-align: center; padding: 5vh 12vw; }
+.prd-s .prd-pic { height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.prd-s .prd-pic img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2vh; }
+.prd-s .prd-head { font-size: 3.2vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2vh; }
+.prd-s .prd-name { font-size: 8vh; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
+.prd-s .prd-text { font-size: 4.2vh; line-height: 1.35; opacity: .9; margin-top: 3vh; }
+</style>

@@ -1,0 +1,28 @@
+{% set alerts = data.alerts if data else [] %}
+<div class="wrn-s wrn-n{{ [alerts|length, 3]|min }}">
+  <div class="wrn-head">Weather warnings <span>MetService</span></div>
+  {% if alerts %}
+  <div class="wrn-list">
+    {% for a in alerts[:3] %}
+    <div class="wrn-item wrn-{{ a.colour }}">
+      <div class="wrn-title">{{ a.headline }}</div>
+      <div class="wrn-meta">{% if a.area %}{{ a.area }}{% endif %}{% if a.until %}{% if a.area %} · {% endif %}{% if a.from %}{{ a.from }} to {% else %}until {% endif %}{{ a.until }}{% endif %}</div>
+      {% if a.text and alerts|length < 3 %}<div class="wrn-text">{{ a.text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="wrn-clear">No weather watches or warnings are in force for this area.</div>{% endif %}
+</div>
+<style>
+.wrn-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw; display: flex; flex-direction: column; gap: 3vh; }
+.wrn-s .wrn-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; display: flex; justify-content: space-between; }
+.wrn-s .wrn-head span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.wrn-s .wrn-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
+.wrn-s .wrn-item { border-left: 1.2vh solid #f2c200; padding: 1.5vh 0 1.5vh 2vw; }
+.wrn-s .wrn-orange { border-color: #e8730c; } .wrn-s .wrn-red { border-color: #c62828; }
+.wrn-s .wrn-title { font-size: 5.6vh; font-weight: 700; line-height: 1.15; }
+.wrn-s .wrn-meta { font-size: 3.2vh; opacity: .8; margin-top: .8vh; }
+.wrn-s .wrn-text { font-size: 3vh; line-height: 1.35; opacity: .85; margin-top: 1.5vh; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.wrn-s.wrn-n1 .wrn-title { font-size: 7.5vh; } .wrn-s.wrn-n1 .wrn-text { font-size: 3.8vh; -webkit-line-clamp: 6; }
+.wrn-s .wrn-clear { flex: 1; display: flex; align-items: center; font-size: 5vh; opacity: .85; }
+</style>

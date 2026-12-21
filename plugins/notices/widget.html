@@ -1,0 +1,7 @@
+{% set items = plugin.current(settings) %}
+<div class="ntc-w">{% for n in items %}<span class="ntc-one"><b>{{ n.title }}</b>{% if n.title and n.text %}: {% endif %}{{ n.text|replace("\n", " ") }}</span>{% endfor %}</div>
+<style>
+.widget-notices { flex: 1 1 auto; min-width: 0; }
+.ntc-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ntc-w .ntc-one + .ntc-one::before { content: "•"; margin: 0 1em; opacity: .5; }
+</style>

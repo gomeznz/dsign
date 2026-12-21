@@ -14,6 +14,7 @@
         {% endfor %}
       </table>
       {% if settings.note %}<div class="hrs-note">{{ settings.note }}</div>{% endif %}
+      {% if data and data.period %}<div class="hrs-note hrs-period">{{ data.period }}</div>{% endif %}
     </div>
     <div class="hrs-col">
       <div class="hrs-title">Contact us</div>
@@ -40,7 +41,9 @@
 .hrs-s td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .hrs-s tr.hrs-today td { font-weight: 700; background: color-mix(in srgb, currentColor 12%, transparent); }
 .hrs-s tr.hrs-today td:first-child { border-radius: 1.2vh 0 0 1.2vh; } .hrs-s tr.hrs-today td:last-child { border-radius: 0 1.2vh 1.2vh 0; }
-.hrs-s .hrs-note { font-size: 2.8vh; opacity: .75; margin-top: 2vh; padding-left: 1.2vw; }
+.hrs-s .hrs-note { font-size: 2.8vh; opacity: .75; margin-top: 1.5vh; padding-left: 1.2vw; }
+.hrs-s .hrs-period { opacity: 1; font-weight: 600; }
+.hrs-s td { padding-top: .9vh; padding-bottom: .9vh; }
 .hrs-s .hrs-item { font-size: 4.2vh; line-height: 1.3; margin-bottom: 3vh; overflow-wrap: anywhere; }
 .hrs-s .hrs-item span { display: block; font-size: 2.4vh; opacity: .65; }
 </style>

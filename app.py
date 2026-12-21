@@ -133,6 +133,7 @@ class Plugin:
         self.interval = int(getattr(self.mod, "INTERVAL", 600))
         self.fields = list(getattr(self.mod, "SETTINGS", []))
         self.fetch = getattr(self.mod, "fetch", None)
+        self.active_fn = getattr(self.mod, "active", None)
         self.views = [v for v in ("slide", "widget")
                       if os.path.exists(os.path.join(path, v + ".html"))]
         self.env = jinja2.Environment(
@@ -145,6 +146,20 @@ class Plugin:
             if row["key"] in vals:
                 vals[row["key"]] = row["value"]
         return vals
+
+    def is_active(self):
+        """False when the plug-in says it has nothing to show right now
+        (its optional active(settings, data) function); the player then
+        skips its slide and leaves it out of the bars."""
+        if not self.active_fn:
+            return True
+        try:
+            st = self.state()
+            data = json.loads(st["data"]) if st["data"] else None
+            return bool(self.active_fn(self.settings(), data))
+        except Exception:
+            traceback.print_exc()
+            return True
 
     def colours(self):
         """Custom (background, text) colours set in the admin page, or None."""
@@ -175,7 +190,8 @@ class Plugin:
         try:
             return self.env.get_template(view + ".html").render(
                 data=data, settings=self.settings(), error=st["error"],
-                fetched_at=st["fetched_at"], view=view)
+                fetched_at=st["fetched_at"], view=view, plugin=self.mod,
+                now=datetime.datetime.now())
         except Exception as e:  # a broken template must not break the sign
             traceback.print_exc()
             return '<div class="plugin-error">%s: %s</div>' % (
@@ -309,11 +325,12 @@ def api_player():
     now = datetime.datetime.now()
     items = [item_dict(r) for r in q("SELECT * FROM items ORDER BY position, id")
              if is_active(r, now)
-             and (r["kind"] != "plugin" or r["source"] in PLUGINS)]
+             and (r["kind"] != "plugin" or (r["source"] in PLUGINS
+                  and PLUGINS[r["source"]].is_active()))]
     zones = {z: [] for z in ZONES}
     for pid, p in PLUGINS.items():
         z = p.state()["zone"]
-        if z in zones and "widget" in p.views:
+        if z in zones and "widget" in p.views and p.is_active():
             zones[z].append(pid)
     return jsonify(
         boot=BOOT_ID, items=items, zones=zones,
@@ -344,7 +361,8 @@ def api_zone(zone):
         abort(404)
     parts = []
     for pid, p in PLUGINS.items():
-        if p.state()["zone"] == zone and "widget" in p.views:
+        if p.state()["zone"] == zone and "widget" in p.views \
+                and p.is_active():
             parts.append('<div class="widget widget-%s" style="%s">%s</div>'
                          % (pid, p.style(), p.render("widget")))
     return jsonify(html="".join(parts))
@@ -541,7 +559,7 @@ def admin_plugin(pid):
     zone = j.get("zone", "")
     if zone not in ("",) + ZONES:
         zone = ""
-    keys = {f["key"] for f in p.fields}
+    keys = {f["key"] for f in p.fields if f.get("type") != "image"}
     for k, v in (j.get("settings") or {}).items():
         if k in keys:
             q("INSERT INTO plugin_settings(plugin,key,value) VALUES(?,?,?) "
@@ -559,6 +577,35 @@ def admin_plugin(pid):
     p.state()
     q("UPDATE plugin_state SET zone=?, refresh=1 WHERE plugin=?", (zone, pid))
     return jsonify(ok=True)
+
+
+@app.route("/api/admin/plugins/<pid>/image/<key>", methods=["POST", "DELETE"])
+@login_required
+def admin_plugin_image(pid, key):
+    """Upload or remove the picture for an "image" type plug-in setting."""
+    if pid not in PLUGINS or key not in {
+            f["key"] for f in PLUGINS[pid].fields if f.get("type") == "image"}:
+        abort(404)
+    old = q("SELECT value FROM plugin_settings WHERE plugin=? AND key=?",
+            (pid, key), one=True)
+    stored = ""
+    if request.method == "POST":
+        f = request.files.get("file")
+        name = secure_filename(f.filename or "") if f else ""
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in IMAGE_EXT:
+            return jsonify(error="That file is not an image."), 400
+        stored = "plugin-%s-%s-%s%s" % (pid, key, secrets.token_hex(4), ext)
+        f.save(os.path.join(MEDIA, stored))
+    if old and old["value"]:
+        try:
+            os.remove(os.path.join(MEDIA, os.path.basename(old["value"])))
+        except OSError:
+            pass
+    q("INSERT INTO plugin_settings(plugin,key,value) VALUES(?,?,?) "
+      "ON CONFLICT(plugin,key) DO UPDATE SET value=excluded.value",
+      (pid, key, stored))
+    return jsonify(ok=True, value=stored)
 
 
 @app.route("/api/admin/settings", methods=["POST"])

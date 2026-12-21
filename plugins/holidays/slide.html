@@ -1,0 +1,32 @@
+<div class="hol-s">
+  <div class="hol-head">Upcoming public holidays</div>
+  {% if data %}
+  <div class="hol-list">
+    {% for d in data.days %}
+    <div class="hol-row" data-date="{{ d.date }}"><div><div class="hol-name">{{ d.name }}</div><div class="hol-date">{{ d.label }}</div></div><div class="hol-in"></div></div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="hol-date">Working out the dates…</div>{% endif %}
+</div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling, now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  root.querySelectorAll("[data-date]").forEach(function (row) {
+    var p = row.dataset.date.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]), n = Math.round((d - today) / 86400000);
+    if (n < 0) { row.remove(); return; }
+    row.querySelector(".hol-in").textContent = n === 0 ? "Today" : n === 1 ? "Tomorrow" : "in " + n + " days";
+    if (n === 0) row.classList.add("hol-today");
+  });
+})();
+</script>
+<style>
+.hol-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw; display: flex; flex-direction: column; gap: 3vh; }
+.hol-s .hol-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; }
+.hol-s .hol-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-around; }
+.hol-s .hol-row { display: flex; justify-content: space-between; align-items: center; gap: 3vw; padding: 1.2vh 1.5vw; border-radius: 1.5vh; }
+.hol-s .hol-row:first-child, .hol-s .hol-today { background: color-mix(in srgb, currentColor 10%, transparent); }
+.hol-s .hol-name { font-size: 4.6vh; font-weight: 700; line-height: 1.15; }
+.hol-s .hol-date { font-size: 3vh; opacity: .75; }
+.hol-s .hol-in { font-size: 4vh; white-space: nowrap; opacity: .9; }
+</style>

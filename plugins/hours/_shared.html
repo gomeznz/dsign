@@ -11,26 +11,37 @@
 (function () {
   var root = document.currentScript.previousElementSibling;
   var hours = {{ hours_json() }};   // Monday first
+  var special = {{ (data.closed if data else {})|tojson }};   // date -> reason closed
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function mins(t) { return /^\d\d:\d\d/.test(t) ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : null; }
   function nice(t) { var h = +t.slice(0, 2); return ((h % 12) || 12) + ":" + t.slice(3, 5) + (h < 12 ? " am" : " pm"); }
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function info(date) {
+    var h = hours[(date.getDay() + 6) % 7], why = special[iso(date)];
+    if (why) return { o: null, c: null, why: why };
+    return { o: mins(h.open), c: mins(h.close), open: h.open, close: h.close };
+  }
   function update() {
     if (!root.isConnected) { clearInterval(timer); return; }
-    var now = new Date(), today = (now.getDay() + 6) % 7, m = now.getHours() * 60 + now.getMinutes();
-    var d = hours[today], o = mins(d.open), c = mins(d.close), open = o !== null && c !== null && m >= o && m < c;
-    var text = "";
-    if (open) text = "Closes at " + nice(d.close);
+    var now = new Date(), m = now.getHours() * 60 + now.getMinutes(), t = info(now);
+    var open = t.o !== null && t.c !== null && m >= t.o && m < t.c, text = "";
+    if (open) text = "Closes at " + nice(t.close);
     else {
-      for (var i = 0; i < 8; i++) {
-        var n = hours[(today + i) % 7], no = mins(n.open), nc = mins(n.close);
-        if (no === null || nc === null || (i === 0 && m >= no)) continue;
-        text = "Opens " + (i === 0 ? "today" : i === 1 ? "tomorrow" : n.name) + " at " + nice(n.open);
+      for (var i = 0; i < 120; i++) {
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), n = info(d);
+        if (n.o === null || n.c === null || (i === 0 && m >= n.o)) continue;
+        var when = i === 0 ? "today" : i === 1 ? "tomorrow" : i < 7 ? DAYS[d.getDay()]
+          : DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+        text = "Opens " + when + " at " + nice(n.open);
         break;
       }
+      if (t.why) text = t.why + (text ? " · " + text : "");
     }
     var badge = root.querySelector(".hrs-badge"), next = root.querySelector(".hrs-next");
     if (badge) { badge.textContent = open ? "Open now" : "Closed"; badge.className = "hrs-badge " + (open ? "hrs-open" : "hrs-shut"); }
     if (next) next.textContent = text;
-    root.querySelectorAll("[data-day]").forEach(function (r) { r.classList.toggle("hrs-today", +r.dataset.day === today); });
+    root.querySelectorAll("[data-day]").forEach(function (r) { r.classList.toggle("hrs-today", +r.dataset.day === (now.getDay() + 6) % 7); });
   }
   var timer = setInterval(update, 20000); update();
 })();

@@ -1,0 +1,10 @@
+{% from "_script.html" import script with context %}
+<div class="td-w"><span class="td-port">{{ data.port if data else settings.port }} tides</span><span class="td-list"></span></div>
+{{ script(2) }}
+<style>
+.td-w { display: flex; align-items: center; gap: .8em; white-space: nowrap; }
+.td-w .td-port { opacity: .75; }
+.td-w .td-list { display: flex; gap: 1.2em; }
+.td-w .td-row { display: flex; gap: .35em; align-items: baseline; }
+.td-w .td-type { font-weight: 700; } .td-w .td-day { display: none; } .td-w .td-h { opacity: .75; }
+</style>

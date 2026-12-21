@@ -1,0 +1,12 @@
+{% from "_script.html" import script with context %}
+<div class="cd-s"><div class="cd-big"><span class="cd-num"></span><span class="cd-unit"></span></div><div class="cd-title"><span class="cd-until">until</span> {{ settings.title }}</div></div>
+{{ script() }}
+<style>
+.cd-s { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 5vh 6vw; box-sizing: border-box; gap: 3vh; }
+.cd-s .cd-big { display: flex; align-items: baseline; gap: 2vw; }
+.cd-s .cd-num { font-size: 34vh; font-weight: 800; line-height: .9; font-variant-numeric: tabular-nums; }
+.cd-s .cd-unit { font-size: 9vh; font-weight: 600; opacity: .8; }
+.cd-s .cd-title { font-size: 6.5vh; font-weight: 600; line-height: 1.15; }
+.cd-s .cd-until { opacity: .65; font-weight: 400; }
+.cd-s.cd-word .cd-num { font-size: 16vh; } .cd-s.cd-word .cd-until { display: none; }
+</style>

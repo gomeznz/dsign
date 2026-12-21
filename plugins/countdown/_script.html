@@ -1,0 +1,24 @@
+{% macro script() %}
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var date = {{ settings.date|tojson }}, time = {{ settings.time|tojson }}, done = {{ settings.done|tojson }};
+  var p = date.split("-"), hasTime = /^\d\d:\d\d/.test(time);
+  var target = new Date(+p[0], +p[1] - 1, +p[2], hasTime ? +time.slice(0, 2) : 0, hasTime ? +time.slice(3, 5) : 0);
+  function tick() {
+    if (!root.isConnected) { clearInterval(timer); return; }
+    var now = new Date(), num = root.querySelector(".cd-num"), unit = root.querySelector(".cd-unit");
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((new Date(target.getFullYear(), target.getMonth(), target.getDate()) - today) / 86400000);
+    var ms = target - now, n, u;
+    if (days >= 2 || (!hasTime && days === 1)) { n = days; u = days === 1 ? "day" : "days"; }
+    else if (!hasTime) { n = done || "Today"; u = ""; root.classList.add("cd-word"); }
+    else if (ms <= 0) { n = "Now"; u = ""; root.classList.add("cd-word"); }
+    else if (ms >= 3600000) { var h = Math.floor(ms / 3600000); n = h; u = h === 1 ? "hour" : "hours"; }
+    else { var m = Math.max(1, Math.ceil(ms / 60000)); n = m; u = m === 1 ? "minute" : "minutes"; }
+    num.textContent = n; unit.textContent = u;
+  }
+  var timer = setInterval(tick, 15000); tick();
+})();
+</script>
+{% endmacro %}

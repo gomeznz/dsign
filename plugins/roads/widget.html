@@ -1,0 +1,6 @@
+{% set events = data.events if data else [] %}
+<div class="rd-w">{% if events %}<b>{{ "Road closed" if events[0].closed else "Road event" }}:</b> {{ events[0].where or events[0].what }}{% if data.total > 1 %} <span class="rd-more">+{{ data.total - 1 }} more</span>{% endif %}{% else %}No road closures{% endif %}</div>
+<style>
+.widget-roads { flex: 0 1 auto; min-width: 0; }
+.rd-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .rd-w .rd-more { opacity: .7; }
+</style>

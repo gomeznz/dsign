@@ -1,0 +1,25 @@
+{% macro script(rows) %}
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var events = {{ (data.events if data else [])|tojson }}, rows = {{ rows }};
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function clock(d) { var h = d.getHours(); return ((h % 12) || 12) + ":" + ("0" + d.getMinutes()).slice(-2) + (h < 12 ? " am" : " pm"); }
+  function update() {
+    if (!root.isConnected) { clearInterval(timer); return; }
+    var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var next = events.map(function (e) { return { d: new Date(e.t), h: e.h, type: e.type }; })
+      .filter(function (e) { return e.d > now; }).slice(0, rows);
+    var html = next.map(function (e, i) {
+      var n = Math.round((new Date(e.d.getFullYear(), e.d.getMonth(), e.d.getDate()) - today) / 86400000);
+      var day = n === 0 ? "Today" : n === 1 ? "Tomorrow" : DAYS[e.d.getDay()];
+      return '<div class="td-row' + (i === 0 ? " td-next" : "") + " td-" + e.type.toLowerCase() + '"><span class="td-type">' + e.type +
+        '</span><span class="td-time">' + clock(e.d) + '</span><span class="td-day">' + day +
+        '</span><span class="td-h">' + e.h.toFixed(1) + " m</span></div>";
+    }).join("");
+    root.querySelector(".td-list").innerHTML = html || '<div class="td-row">Waiting for tide times</div>';
+  }
+  var timer = setInterval(update, 60000); update();
+})();
+</script>
+{% endmacro %}

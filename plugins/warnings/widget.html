@@ -1,0 +1,9 @@
+{% set alerts = data.alerts if data else [] %}
+<div class="wrn-w">{% if alerts %}{% for a in alerts[:2] %}<span class="wrn-one"><i class="wrn-dot wrn-{{ a.colour }}"></i><b>{{ a.headline }}</b>{% if a.until %} until {{ a.until }}{% endif %}</span>{% endfor %}{% else %}<span class="wrn-one">No weather warnings</span>{% endif %}</div>
+<style>
+.widget-warnings { flex: 0 1 auto; min-width: 0; }
+.wrn-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wrn-w .wrn-one + .wrn-one { margin-left: 1.5em; }
+.wrn-w .wrn-dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: #f2c200; margin-right: .45em; }
+.wrn-w .wrn-orange { background: #e8730c; } .wrn-w .wrn-red { background: #c62828; }
+</style>
