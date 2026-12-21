@@ -1,0 +1,10 @@
+{% if data %}
+<div class="wx-w"><span class="wx-icon">{{ data.icon }}</span><span class="wx-temp">{{ data.temp }}°</span>
+<span class="wx-text">{{ settings.place }} · {{ data.text }} · {{ data.wind_dir }} {{ data.wind }} {{ data.wind_unit }}</span></div>
+{% else %}<div class="wx-w"><span class="wx-text">Weather: waiting for data</span></div>{% endif %}
+<style>
+.wx-w { display: flex; align-items: center; gap: .5em; white-space: nowrap; }
+.wx-w .wx-icon { font-size: 1.5em; }
+.wx-w .wx-temp { font-size: 1.5em; font-weight: 700; }
+.wx-w .wx-text { opacity: .8; }
+</style>

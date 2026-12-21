@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ "Set up" if mode == "setup" else "Sign in" }} · ASI Signage</title>
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="centered">
+<form class="card login" method="post">
+  <h1>ASI Signage</h1>
+  {% if mode == "setup" %}
+  <p>Choose an admin password to finish setting up this sign.</p>
+  <label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required autofocus></label>
+  <label>Confirm password<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+  {% else %}
+  <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+  {% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <button class="primary" type="submit">{{ "Save and continue" if mode == "setup" else "Sign in" }}</button>
+</form>
+</body>
+</html>

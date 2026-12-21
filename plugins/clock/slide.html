@@ -1,0 +1,23 @@
+<div class="clock-s"><div class="clock-time">--:--</div><div class="clock-date"></div></div>
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var tz = {{ settings.timezone|tojson }}, h12 = {{ (settings.hours == "12")|tojson }}, secs = {{ (settings.seconds == "1")|tojson }};
+  function tick() {
+    if (!root.isConnected) { clearInterval(timer); return; }
+    var now = new Date(), o = { hour: "numeric", minute: "2-digit", hour12: h12 };
+    if (secs) o.second = "2-digit";
+    try { o.timeZone = tz; new Intl.DateTimeFormat("en-NZ", o); } catch (e) { delete o.timeZone; }
+    var d = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+    if (o.timeZone) d.timeZone = o.timeZone;
+    root.querySelector(".clock-time").textContent = now.toLocaleTimeString("en-NZ", o);
+    root.querySelector(".clock-date").textContent = now.toLocaleDateString("en-NZ", d);
+  }
+  var timer = setInterval(tick, 1000); tick();
+})();
+</script>
+<style>
+.clock-s { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.clock-s .clock-time { font-size: 22vh; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock-s .clock-date { font-size: 5vh; opacity: .8; margin-top: 3vh; }
+</style>

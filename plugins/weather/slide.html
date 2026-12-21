@@ -1,0 +1,44 @@
+{% if data %}
+<div class="wx-s">
+  <div class="wx-place">{{ settings.place }}</div>
+  <div class="wx-now">
+    <div class="wx-icon">{{ data.icon }}</div>
+    <div class="wx-temp">{{ data.temp }}°</div>
+    <div class="wx-detail">
+      <div class="wx-text">{{ data.text }}</div>
+      <div>Feels like {{ data.feels }}° · Humidity {{ data.humidity }}%</div>
+      <div>Wind {{ data.wind_dir }} {{ data.wind }} {{ data.wind_unit }}, gusting {{ data.gust }}</div>
+    </div>
+  </div>
+  <div class="wx-days">
+    {% for d in data.days %}
+    <div class="wx-day">
+      <div class="wx-dname">{{ d.day }}</div>
+      <div class="wx-dicon">{{ d.icon }}</div>
+      <div class="wx-dtemp">{{ d.max }}° <span>{{ d.min }}°</span></div>
+      <div class="wx-dtext">{{ d.text }}</div>
+      {% if d.rain is not none %}<div class="wx-drain">{{ d.rain }}% rain</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="wx-s"><div class="wx-place">Weather</div><div class="wx-wait">Waiting for data{% if error %} ({{ error }}){% endif %}</div></div>
+{% endif %}
+<style>
+.wx-s { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 5vh 6vw; box-sizing: border-box; gap: 5vh; }
+.wx-s .wx-place { font-size: 5vh; opacity: .8; }
+.wx-s .wx-wait { font-size: 4vh; opacity: .7; }
+.wx-s .wx-now { display: flex; align-items: center; gap: 4vw; }
+.wx-s .wx-icon { font-size: 20vh; line-height: 1; }
+.wx-s .wx-temp { font-size: 22vh; font-weight: 700; line-height: 1; }
+.wx-s .wx-detail { font-size: 3.6vh; line-height: 1.5; opacity: .9; }
+.wx-s .wx-text { font-size: 6vh; font-weight: 600; opacity: 1; }
+.wx-s .wx-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2vw; }
+.wx-s .wx-day { background: rgba(255,255,255,.08); border-radius: 2vh; padding: 2.5vh 1vw; text-align: center; }
+.wx-s .wx-dname { font-size: 3.4vh; font-weight: 600; }
+.wx-s .wx-dicon { font-size: 8vh; line-height: 1.3; }
+.wx-s .wx-dtemp { font-size: 4vh; font-weight: 700; }
+.wx-s .wx-dtemp span { opacity: .6; font-weight: 400; }
+.wx-s .wx-dtext, .wx-s .wx-drain { font-size: 2.4vh; opacity: .75; }
+</style>

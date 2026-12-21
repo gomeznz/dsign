@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASI Signage admin</title>
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+<header>
+  <h1>ASI Signage</h1>
+  <nav>
+    <button class="tab active" data-tab="playlist">Playlist</button>
+    <button class="tab" data-tab="plugins">Plug-ins</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+  <span class="spacer"></span>
+  <span id="clock" class="muted"></span>
+  <a href="/" target="_blank">Preview</a>
+  <a href="/logout">Sign out</a>
+</header>
+
+<main>
+  <section id="tab-playlist">
+    <div class="toolbar">
+      <button class="primary" id="btn-upload">Upload images or video</button>
+      <button id="btn-web">Add web page</button>
+      <select id="sel-plugin"><option value="">Add plug-in slide…</option></select>
+      <input type="file" id="file" multiple accept="image/*,video/*" hidden>
+      <span id="upload-status" class="muted"></span>
+    </div>
+    <p class="muted">Items play top to bottom, then repeat. Drag the handle to reorder.</p>
+    <div id="items"></div>
+    <p id="no-items" class="empty" hidden>The playlist is empty. Upload something or add a plug-in slide to get started.</p>
+  </section>
+
+  <section id="tab-plugins" hidden>
+    <p class="muted">A plug-in can sit in a bar that stays on screen, be added to the playlist as a full-screen slide, or both.</p>
+    <div id="plugins"></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="card">
+      <h2>Screen</h2>
+      <label>Screen name<input id="set-name" type="text"></label>
+      <label>Default time for a new image (seconds)<input id="set-duration" type="number" min="2" max="3600"></label>
+      <label>Change between items with
+        <select id="set-transition"><option value="fade">A fade</option><option value="cut">A straight cut</option></select></label>
+      <label class="check"><input id="set-sound" type="checkbox"> Play sound on videos</label>
+      <button class="primary" id="btn-save-settings">Save</button>
+    </div>
+    <div class="card">
+      <h2>Admin password</h2>
+      <label>Current password<input id="pw-current" type="password" autocomplete="current-password"></label>
+      <label>New password<input id="pw-new" type="password" autocomplete="new-password"></label>
+      <button id="btn-password">Change password</button>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script src="/static/admin.js"></script>
+</body>
+</html>

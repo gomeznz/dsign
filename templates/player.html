@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signage player</title>
+<style>
+html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; cursor: none;
+  font-family: "Inter", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
+#wrap { display: flex; flex-direction: column; height: 100vh; }
+.bar { display: none; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 3vw;
+  height: 8vh; padding: 0 2vw; font-size: 3.2vh; background: #10161f; box-sizing: border-box; overflow: hidden; }
+.bar.on { display: flex; }
+.bar .widget { flex: 0 0 auto; }
+#stage { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
+.layer { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; background: #0b1017; overflow: hidden; }
+.layer.show { opacity: 1; z-index: 2; }
+body.cut .layer { transition: none; }
+.layer img, .layer video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.layer iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.plugin-error { padding: 4vh; font-size: 3vh; opacity: .6; }
+#empty { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; background: #0b1017; gap: 2vh; }
+#empty h1 { font-size: 6vh; margin: 0; }
+#empty p { font-size: 3.4vh; margin: 0; opacity: .8; }
+#empty code { font-size: 4.4vh; color: #4da3ff; font-family: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="zone-top" class="bar"></div>
+  <div id="stage">
+    <div class="layer" id="layerA"></div>
+    <div class="layer" id="layerB"></div>
+    <div id="empty"><h1 id="empty-title">Nothing to show yet</h1>
+      <p>Add content from a computer or phone on this network:</p><code id="empty-url"></code></div>
+  </div>
+  <div id="zone-bottom" class="bar"></div>
+</div>
+<script src="/static/player.js"></script>
+</body>
+</html>
