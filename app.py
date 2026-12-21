@@ -12,6 +12,7 @@ import datetime
 import importlib.util
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -41,7 +42,10 @@ DEFAULT_SETTINGS = {
     "default_duration": "10",
     "transition": "fade",
     "video_sound": "0",
+    "bar_bg": "#10161f",
+    "bar_fg": "#ffffff",
 }
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 os.makedirs(MEDIA, exist_ok=True)
 
@@ -138,6 +142,18 @@ class Plugin:
             if row["key"] in vals:
                 vals[row["key"]] = row["value"]
         return vals
+
+    def colours(self):
+        """Custom (background, text) colours set in the admin page, or None."""
+        rows = {r["key"]: r["value"] for r in q(
+            "SELECT key,value FROM plugin_settings WHERE plugin=? "
+            "AND key IN ('_bg','_fg')", (self.id,))}
+        bg, fg = rows.get("_bg", ""), rows.get("_fg", "")
+        return (bg, fg) if HEX.match(bg) and HEX.match(fg) else None
+
+    def style(self):
+        c = self.colours()
+        return "background:%s;color:%s;" % c if c else ""
 
     def state(self):
         row = q("SELECT * FROM plugin_state WHERE plugin=?", (self.id,),
@@ -301,6 +317,7 @@ def api_player():
         screen_name=get_setting("screen_name"),
         transition=get_setting("transition"),
         video_sound=get_setting("video_sound") == "1",
+        bar_bg=get_setting("bar_bg"), bar_fg=get_setting("bar_fg"),
         )
 
 
@@ -308,7 +325,12 @@ def api_player():
 def api_plugin(pid, view):
     if pid not in PLUGINS or view not in ("slide", "widget"):
         abort(404)
-    return jsonify(html=PLUGINS[pid].render(view))
+    p = PLUGINS[pid]
+    html = p.render(view)
+    if view == "slide":
+        html = '<div class="plugin-slide" style="height:100%%;%s">%s</div>' % (
+            p.style(), html)
+    return jsonify(html=html)
 
 
 @app.route("/api/zone/<zone>")
@@ -318,8 +340,8 @@ def api_zone(zone):
     parts = []
     for pid, p in PLUGINS.items():
         if p.state()["zone"] == zone and "widget" in p.views:
-            parts.append('<div class="widget widget-%s">%s</div>'
-                         % (pid, p.render("widget")))
+            parts.append('<div class="widget widget-%s" style="%s">%s</div>'
+                         % (pid, p.style(), p.render("widget")))
     return jsonify(html="".join(parts))
 
 
@@ -398,7 +420,10 @@ def admin_state():
     plugins = []
     for pid, p in PLUGINS.items():
         st = p.state()
+        col = p.colours()
         plugins.append(dict(
+            colours=dict(custom=bool(col), bg=col[0] if col else "#0b1017",
+                         fg=col[1] if col else "#ffffff"),
             id=pid, name=p.name, description=p.description, views=p.views,
             fields=p.fields, values=p.settings(), zone=st["zone"],
             fetched_at=st["fetched_at"], error=st["error"],
@@ -517,6 +542,15 @@ def admin_plugin(pid):
             q("INSERT INTO plugin_settings(plugin,key,value) VALUES(?,?,?) "
               "ON CONFLICT(plugin,key) DO UPDATE SET value=excluded.value",
               (pid, k, str(v)))
+    col = j.get("colours")
+    if col is not None:
+        q("DELETE FROM plugin_settings WHERE plugin=? AND key IN ('_bg','_fg')",
+          (pid,))
+        if col.get("custom") and HEX.match(str(col.get("bg", ""))) \
+                and HEX.match(str(col.get("fg", ""))):
+            for k, v in (("_bg", col["bg"]), ("_fg", col["fg"])):
+                q("INSERT INTO plugin_settings(plugin,key,value) "
+                  "VALUES(?,?,?)", (pid, k, v))
     p.state()
     q("UPDATE plugin_state SET zone=?, refresh=1 WHERE plugin=?", (zone, pid))
     return jsonify(ok=True)
@@ -531,6 +565,8 @@ def admin_settings():
             v = j[k]
             if k == "default_duration":
                 v = max(2, min(3600, int(v or 10)))
+            if k in ("bar_bg", "bar_fg") and not HEX.match(str(v)):
+                continue
             set_setting(k, v)
     return jsonify(ok=True)
 

@@ -7,10 +7,10 @@
 html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; cursor: none;
   font-family: "Inter", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
 #wrap { display: flex; flex-direction: column; height: 100vh; }
-.bar { display: none; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 3vw;
-  height: 8vh; padding: 0 2vw; font-size: 3.2vh; background: #10161f; box-sizing: border-box; overflow: hidden; }
+.bar { display: none; flex: 0 0 auto; align-items: center; justify-content: space-between;
+  height: 8vh; font-size: 3.2vh; background: var(--bar-bg, #10161f); color: var(--bar-fg, #fff); box-sizing: border-box; overflow: hidden; }
 .bar.on { display: flex; }
-.bar .widget { flex: 0 0 auto; }
+.bar .widget { flex: 0 0 auto; display: flex; align-items: center; height: 100%; padding: 0 2vw; box-sizing: border-box; }
 #stage { position: relative; flex: 1 1 auto; min-height: 0; background: #000; }
 .layer { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; background: #0b1017; overflow: hidden; }
 .layer.show { opacity: 1; z-index: 2; }

@@ -176,6 +176,13 @@
           : el("label", { class: f.type === "textarea" ? "wide" : "" }, [f.label, input, f.help ? el("span", { class: "help", text: f.help }) : null]);
         grid.appendChild(lab);
       });
+      var cBg = el("input", { type: "color", value: p.colours.bg, disabled: !p.colours.custom });
+      var cFg = el("input", { type: "color", value: p.colours.fg, disabled: !p.colours.custom });
+      var cOn = el("input", { type: "checkbox", checked: p.colours.custom,
+        onchange: function () { cBg.disabled = cFg.disabled = !this.checked; } });
+      grid.appendChild(el("label", { class: "check wide" }, [cOn, "Use custom colours for this plug-in"]));
+      grid.appendChild(el("label", {}, ["Background colour", cBg]));
+      grid.appendChild(el("label", {}, ["Text colour", cFg]));
       box.appendChild(el("div", { class: "card plugin" }, [
         el("h2", {}, [p.name, status]),
         el("p", { class: "muted", text: p.description }),
@@ -183,7 +190,8 @@
         el("button", { class: "primary", text: "Save", onclick: function () {
           var settings = {};
           p.fields.forEach(function (f) { var i = inputs[f.key]; settings[f.key] = f.type === "checkbox" ? (i.checked ? "1" : "0") : i.value; });
-          api("POST", "/api/admin/plugins/" + p.id, { zone: inputs.__zone ? inputs.__zone.value : "", settings: settings })
+          api("POST", "/api/admin/plugins/" + p.id, { zone: inputs.__zone ? inputs.__zone.value : "", settings: settings,
+            colours: { custom: cOn.checked, bg: cBg.value, fg: cFg.value } })
             .then(function () { toast("Saved. The screen updates within 30 seconds."); setTimeout(load, 2500); }).catch(fail);
         } })
       ]));
@@ -196,6 +204,8 @@
     $("set-duration").value = state.settings.default_duration;
     $("set-transition").value = state.settings.transition;
     $("set-sound").checked = state.settings.video_sound === "1";
+    $("set-bar-bg").value = state.settings.bar_bg;
+    $("set-bar-fg").value = state.settings.bar_fg;
   }
 
   function render() {
@@ -243,7 +253,8 @@
   $("btn-save-settings").addEventListener("click", function () {
     api("POST", "/api/admin/settings", {
       screen_name: $("set-name").value, default_duration: $("set-duration").value,
-      transition: $("set-transition").value, video_sound: $("set-sound").checked ? "1" : "0"
+      transition: $("set-transition").value, video_sound: $("set-sound").checked ? "1" : "0",
+      bar_bg: $("set-bar-bg").value, bar_fg: $("set-bar-fg").value
     }).then(function () { toast("Saved."); load(); }).catch(fail);
   });
 
