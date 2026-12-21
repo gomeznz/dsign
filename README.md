@@ -1,4 +1,4 @@
-# ASI Signage
+# dsign
 
 In-house digital signage for a Raspberry Pi and an HDMI screen. The Pi runs a
 small server and shows the player full-screen; you manage everything from the
@@ -10,10 +10,10 @@ admin page on another computer or phone. All settings live in the admin page.
    settings, set the hostname (`signage`), a user, the timezone, enable SSH,
    and add Wi-Fi if you are not using Ethernet.
 2. Copy this folder to the Pi, for example from your computer:
-   `scp -r asi-signage <user>@signage.local:~/`
+   `scp -r dsign <user>@signage.local:~/`
 3. On the Pi (over SSH):
    ```
-   cd ~/asi-signage
+   cd ~/dsign
    chmod +x install.sh
    ./install.sh
    sudo reboot
@@ -42,8 +42,8 @@ Notes:
 
 Useful commands on the Pi:
 ```
-sudo systemctl restart asi-signage    # restart the server (after adding a plug-in)
-journalctl -u asi-signage -f          # watch the server log
+sudo systemctl restart dsign    # restart the server (after adding a plug-in)
+journalctl -u dsign -f          # watch the server log
 ```
 
 ## Writing a plug-in

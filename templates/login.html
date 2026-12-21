@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ "Set up" if mode == "setup" else "Sign in" }} · ASI Signage</title>
+<title>{{ "Set up" if mode == "setup" else "Sign in" }} · dsign</title>
 <link rel="stylesheet" href="/static/admin.css">
 </head>
 <body class="centered">
 <form class="card login" method="post">
-  <h1>ASI Signage</h1>
+  <h1>dsign</h1>
   {% if mode == "setup" %}
   <p>Choose an admin password to finish setting up this sign.</p>
   <label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required autofocus></label>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ASI Signage - in-house digital signage server.
+"""dsign - in-house digital signage server.
 
 One process serves three things:
   /        the full-screen player (what the Pi's browser shows on the TV)
@@ -38,7 +38,7 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
 VIDEO_EXT = {".mp4", ".webm", ".m4v", ".mov"}
 ZONES = ("top", "bottom")
 DEFAULT_SETTINGS = {
-    "screen_name": "ASI Signage",
+    "screen_name": "dsign",
     "default_duration": "10",
     "transition": "fade",
     "video_sound": "0",
@@ -566,7 +566,7 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
     try:
         from waitress import serve
-        print("ASI Signage on port %d" % port)
+        print("dsign on port %d" % port)
         serve(app, host="0.0.0.0", port=port, threads=8,
               max_request_body_size=4 * 1024 ** 3)
     except ImportError:

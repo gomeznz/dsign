@@ -1,5 +1,5 @@
 #!/bin/bash
-# ASI Signage installer for Raspberry Pi OS Lite (64-bit).
+# dsign installer for Raspberry Pi OS Lite (64-bit).
 # Run as your normal user from inside this folder:   ./install.sh
 set -e
 
@@ -22,9 +22,9 @@ sudo apt-get install -y --no-install-recommends \
   fonts-noto-core fonts-noto-color-emoji fonts-dejavu-core
 
 echo "== Installing the signage service =="
-sudo tee /etc/systemd/system/asi-signage.service >/dev/null <<EOF
+sudo tee /etc/systemd/system/dsign.service >/dev/null <<EOF
 [Unit]
-Description=ASI Signage server
+Description=dsign server
 After=network.target
 
 [Service]
@@ -40,16 +40,16 @@ RestartSec=3
 WantedBy=multi-user.target
 EOF
 sudo systemctl daemon-reload
-sudo systemctl enable --now asi-signage.service
+sudo systemctl enable --now dsign.service
 
 echo "== Setting the screen to start the player at boot =="
 chmod +x "$DIR/kiosk.sh"
 sudo raspi-config nonint do_boot_behaviour B2   # boot to console, logged in
 PROFILE="$HOME/.bash_profile"
-if ! grep -q "ASI Signage kiosk" "$PROFILE" 2>/dev/null; then
+if ! grep -q "dsign kiosk" "$PROFILE" 2>/dev/null; then
   cat >>"$PROFILE" <<EOF
 
-# ASI Signage kiosk: start the full-screen player on the HDMI screen
+# dsign kiosk: start the full-screen player on the HDMI screen
 if [ -z "\$WAYLAND_DISPLAY" ] && [ "\$(tty)" = "/dev/tty1" ]; then
   exec cage -s -- "$DIR/kiosk.sh"
 fi

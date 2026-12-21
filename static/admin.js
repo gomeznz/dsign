@@ -1,4 +1,4 @@
-// ASI Signage admin page
+// dsign admin page
 (function () {
   var state = null, openSched = {};
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

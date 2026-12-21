@@ -1,4 +1,4 @@
-// ASI Signage player: cycles the playlist and keeps the top/bottom bars fresh.
+// dsign player: cycles the playlist and keeps the top/bottom bars fresh.
 (function () {
   var layers = [document.getElementById("layerA"), document.getElementById("layerB")];
   var front = 0;            // index of the visible layer

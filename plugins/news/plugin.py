@@ -43,7 +43,7 @@ def fetch(settings):
     for url in urls:
         try:
             req = urllib.request.Request(
-                url, headers={"User-Agent": "Mozilla/5.0 ASI-Signage"})
+                url, headers={"User-Agent": "Mozilla/5.0 dsign"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 headlines += parse(r.read(), limit)
         except Exception as e:

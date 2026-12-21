@@ -57,7 +57,7 @@ def fetch(settings):
         "wind_speed_unit": "kn" if settings["wind_unit"] == "kn" else "kmh",
     })
     url = "https://api.open-meteo.com/v1/forecast?" + params
-    req = urllib.request.Request(url, headers={"User-Agent": "ASI-Signage"})
+    req = urllib.request.Request(url, headers={"User-Agent": "dsign"})
     with urllib.request.urlopen(req, timeout=20) as r:
         raw = json.load(r)
     return shape(raw, settings)
