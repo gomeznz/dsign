@@ -13,7 +13,6 @@ import importlib.util
 import json
 import os
 import secrets
-import socket
 import sqlite3
 import threading
 import time
@@ -242,17 +241,6 @@ def is_active(item, now):
     return True
 
 
-def lan_ip():
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("10.255.255.255", 1))
-        ip = s.getsockname()[0]
-        s.close()
-        return ip
-    except Exception:
-        return socket.gethostname()
-
-
 def login_required(f):
     @wraps(f)
     def wrapper(*a, **kw):
@@ -308,14 +296,12 @@ def api_player():
         z = p.state()["zone"]
         if z in zones and "widget" in p.views:
             zones[z].append(pid)
-    port = request.host.split(":")[1] if ":" in request.host else ""
     return jsonify(
         boot=BOOT_ID, items=items, zones=zones,
         screen_name=get_setting("screen_name"),
         transition=get_setting("transition"),
         video_sound=get_setting("video_sound") == "1",
-        admin_url="http://%s%s/admin" % (lan_ip(), ":" + port if port else ""),
-        setup_done=bool(get_setting("password_hash")))
+        )
 
 
 @app.route("/api/plugin/<pid>/<view>")

@@ -35,9 +35,7 @@
       document.body.classList.toggle("cut", d.transition !== "fade");
       var empty = document.getElementById("empty");
       empty.style.display = d.items.length ? "none" : "flex";
-      document.getElementById("empty-url").textContent = d.admin_url;
-      document.getElementById("empty-title").textContent =
-        d.setup_done ? "Nothing to show right now" : "Welcome to " + d.screen_name;
+      document.getElementById("empty-title").textContent = d.screen_name;
       var changed = sig(d.items) !== sig(items);
       items = d.items;
       if (changed) {

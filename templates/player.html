@@ -20,9 +20,7 @@ body.cut .layer { transition: none; }
 .plugin-error { padding: 4vh; font-size: 3vh; opacity: .6; }
 #empty { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center;
   justify-content: center; text-align: center; background: #0b1017; gap: 2vh; }
-#empty h1 { font-size: 6vh; margin: 0; }
-#empty p { font-size: 3.4vh; margin: 0; opacity: .8; }
-#empty code { font-size: 4.4vh; color: #4da3ff; font-family: inherit; font-weight: 700; }
+#empty h1 { font-size: 6vh; margin: 0; opacity: .35; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -31,8 +29,7 @@ body.cut .layer { transition: none; }
   <div id="stage">
     <div class="layer" id="layerA"></div>
     <div class="layer" id="layerB"></div>
-    <div id="empty"><h1 id="empty-title">Nothing to show yet</h1>
-      <p>Add content from a computer or phone on this network:</p><code id="empty-url"></code></div>
+    <div id="empty"><h1 id="empty-title"></h1></div>
   </div>
   <div id="zone-bottom" class="bar"></div>
 </div>
