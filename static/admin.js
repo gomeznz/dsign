@@ -206,6 +206,10 @@
     $("set-sound").checked = state.settings.video_sound === "1";
     $("set-bar-bg").value = state.settings.bar_bg;
     $("set-bar-fg").value = state.settings.bar_fg;
+    $("set-bar-gradient").checked = state.settings.bar_gradient === "1";
+    $("set-bar-bg2").value = state.settings.bar_bg2;
+    $("set-bar-dir").value = state.settings.bar_dir;
+    $("set-bar-bg2").disabled = $("set-bar-dir").disabled = !$("set-bar-gradient").checked;
   }
 
   function render() {
@@ -250,11 +254,17 @@
     this.value = "";
   });
 
+  $("set-bar-gradient").addEventListener("change", function () {
+    $("set-bar-bg2").disabled = $("set-bar-dir").disabled = !this.checked;
+  });
+
   $("btn-save-settings").addEventListener("click", function () {
     api("POST", "/api/admin/settings", {
       screen_name: $("set-name").value, default_duration: $("set-duration").value,
       transition: $("set-transition").value, video_sound: $("set-sound").checked ? "1" : "0",
-      bar_bg: $("set-bar-bg").value, bar_fg: $("set-bar-fg").value
+      bar_bg: $("set-bar-bg").value, bar_fg: $("set-bar-fg").value,
+      bar_gradient: $("set-bar-gradient").checked ? "1" : "0",
+      bar_bg2: $("set-bar-bg2").value, bar_dir: $("set-bar-dir").value
     }).then(function () { toast("Saved."); load(); }).catch(fail);
   });
 

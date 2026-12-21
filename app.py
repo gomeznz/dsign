@@ -44,6 +44,9 @@ DEFAULT_SETTINGS = {
     "video_sound": "0",
     "bar_bg": "#10161f",
     "bar_fg": "#ffffff",
+    "bar_gradient": "0",
+    "bar_bg2": "#0b63ce",
+    "bar_dir": "right",
 }
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -318,6 +321,8 @@ def api_player():
         transition=get_setting("transition"),
         video_sound=get_setting("video_sound") == "1",
         bar_bg=get_setting("bar_bg"), bar_fg=get_setting("bar_fg"),
+        bar_gradient=get_setting("bar_gradient") == "1",
+        bar_bg2=get_setting("bar_bg2"), bar_dir=get_setting("bar_dir"),
         )
 
 
@@ -565,8 +570,12 @@ def admin_settings():
             v = j[k]
             if k == "default_duration":
                 v = max(2, min(3600, int(v or 10)))
-            if k in ("bar_bg", "bar_fg") and not HEX.match(str(v)):
+            if k in ("bar_bg", "bar_fg", "bar_bg2") and not HEX.match(str(v)):
                 continue
+            if k == "bar_dir" and v not in ("right", "bottom"):
+                continue
+            if k == "bar_gradient":
+                v = "1" if str(v) == "1" else "0"
             set_setting(k, v)
     return jsonify(ok=True)
 

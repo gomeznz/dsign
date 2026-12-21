@@ -32,7 +32,8 @@
       if (boot && d.boot !== boot) { location.reload(); return; }
       boot = d.boot;
       cfg = d;
-      document.documentElement.style.setProperty("--bar-bg", d.bar_bg);
+      document.documentElement.style.setProperty("--bar-bg", d.bar_gradient
+        ? "linear-gradient(to " + d.bar_dir + ", " + d.bar_bg + ", " + d.bar_bg2 + ")" : d.bar_bg);
       document.documentElement.style.setProperty("--bar-fg", d.bar_fg);
       document.body.classList.toggle("cut", d.transition !== "fade");
       var empty = document.getElementById("empty");

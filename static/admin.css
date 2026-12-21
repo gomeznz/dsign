@@ -24,7 +24,7 @@ input[type=text], input[type=password], input[type=number], input[type=time], in
   display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--text); background: #fff; }
 textarea { min-height: 80px; resize: vertical; }
 input[type=color] { display: block; width: 100%; height: 38px; margin-top: 4px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
-input[type=color]:disabled { opacity: .4; cursor: default; }
+input[type=color]:disabled, select:disabled { opacity: .4; cursor: default; }
 button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--text); cursor: pointer; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.danger { color: var(--danger); }
