@@ -1,0 +1,38 @@
+{# Shared by slide.html and widget.html #}
+{% set days = [("mon","Monday"),("tue","Tuesday"),("wed","Wednesday"),("thu","Thursday"),("fri","Friday"),("sat","Saturday"),("sun","Sunday")] %}
+{% macro t12(t) -%}
+{%- set h = t[:2]|int -%}{{ (h % 12) or 12 }}:{{ t[3:5] }} {{ "am" if h < 12 else "pm" }}
+{%- endmacro %}
+{% macro hours_json() -%}
+[{% for k, n in days %}{"name": {{ n|tojson }}, "open": {{ settings[k ~ "_open"]|tojson }}, "close": {{ settings[k ~ "_close"]|tojson }}}{{ "," if not loop.last }}{% endfor %}]
+{%- endmacro %}
+{% macro status_script() %}
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  var hours = {{ hours_json() }};   // Monday first
+  function mins(t) { return /^\d\d:\d\d/.test(t) ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : null; }
+  function nice(t) { var h = +t.slice(0, 2); return ((h % 12) || 12) + ":" + t.slice(3, 5) + (h < 12 ? " am" : " pm"); }
+  function update() {
+    if (!root.isConnected) { clearInterval(timer); return; }
+    var now = new Date(), today = (now.getDay() + 6) % 7, m = now.getHours() * 60 + now.getMinutes();
+    var d = hours[today], o = mins(d.open), c = mins(d.close), open = o !== null && c !== null && m >= o && m < c;
+    var text = "";
+    if (open) text = "Closes at " + nice(d.close);
+    else {
+      for (var i = 0; i < 8; i++) {
+        var n = hours[(today + i) % 7], no = mins(n.open), nc = mins(n.close);
+        if (no === null || nc === null || (i === 0 && m >= no)) continue;
+        text = "Opens " + (i === 0 ? "today" : i === 1 ? "tomorrow" : n.name) + " at " + nice(n.open);
+        break;
+      }
+    }
+    var badge = root.querySelector(".hrs-badge"), next = root.querySelector(".hrs-next");
+    if (badge) { badge.textContent = open ? "Open now" : "Closed"; badge.className = "hrs-badge " + (open ? "hrs-open" : "hrs-shut"); }
+    if (next) next.textContent = text;
+    root.querySelectorAll("[data-day]").forEach(function (r) { r.classList.toggle("hrs-today", +r.dataset.day === today); });
+  }
+  var timer = setInterval(update, 20000); update();
+})();
+</script>
+{% endmacro %}

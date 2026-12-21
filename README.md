@@ -57,7 +57,8 @@ DESCRIPTION = "High and low tide times."
 INTERVAL = 3600          # seconds between fetches
 
 # The admin page builds the settings form from this list.
-# Types: text, number, select (with options), textarea, checkbox ("1"/"0").
+# Types: text, number, time ("HH:MM"), select (with options), textarea,
+# checkbox ("1"/"0"). Add "newline": True to start a field on a new row.
 SETTINGS = [
     {"key": "port", "label": "Port", "type": "text", "default": "Bluff"},
 ]

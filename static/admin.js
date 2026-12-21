@@ -165,11 +165,12 @@
         grid.appendChild(el("label", {}, ["Always on screen", z]));
       }
       p.fields.forEach(function (f) {
+        if (f.newline) grid.appendChild(el("div", { class: "wide" }));
         var v = p.values[f.key], input;
         if (f.type === "select") input = el("select", {}, f.options.map(function (o) { return el("option", { value: o[0], text: o[1], selected: v === o[0] }); }));
         else if (f.type === "textarea") { input = el("textarea", {}); input.value = v; }
         else if (f.type === "checkbox") input = el("input", { type: "checkbox", checked: v === "1" });
-        else input = el("input", { type: f.type === "number" ? "number" : "text", value: v });
+        else input = el("input", { type: f.type === "number" ? "number" : f.type === "time" ? "time" : "text", value: v });
         inputs[f.key] = input;
         var lab = f.type === "checkbox"
           ? el("label", { class: "check" }, [input, f.label])

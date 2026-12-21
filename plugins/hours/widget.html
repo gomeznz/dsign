@@ -1,0 +1,9 @@
+{% from "_shared.html" import status_script with context %}
+<div class="hrs-w"><span class="hrs-badge"></span><span class="hrs-next"></span>{% if settings.phone %}<span class="hrs-phone">· {{ settings.phone }}</span>{% endif %}</div>
+{{ status_script() }}
+<style>
+.hrs-w { display: flex; align-items: center; gap: .6em; white-space: nowrap; }
+.hrs-w .hrs-badge { font-weight: 700; padding: .1em .7em; border-radius: 2em; color: #fff; }
+.hrs-w .hrs-open { background: #1c8a43; } .hrs-w .hrs-shut { background: #b8322a; }
+.hrs-w .hrs-next, .hrs-w .hrs-phone { opacity: .85; }
+</style>

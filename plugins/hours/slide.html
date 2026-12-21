@@ -1,0 +1,46 @@
+{% from "_shared.html" import days, t12, status_script with context %}
+<div class="hrs-s">
+  <div class="hrs-head">
+    <div class="hrs-name">{{ settings.name }}</div>
+    <div class="hrs-status"><span class="hrs-badge"></span><span class="hrs-next"></span></div>
+  </div>
+  <div class="hrs-cols">
+    <div class="hrs-col">
+      <div class="hrs-title">Opening hours</div>
+      <table>
+        {% for k, n in days %}
+        {% set o = settings[k ~ "_open"] %}{% set c = settings[k ~ "_close"] %}
+        <tr data-day="{{ loop.index0 }}"><td>{{ n }}</td><td>{% if o and c %}{{ t12(o) }} – {{ t12(c) }}{% else %}Closed{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+      {% if settings.note %}<div class="hrs-note">{{ settings.note }}</div>{% endif %}
+    </div>
+    <div class="hrs-col">
+      <div class="hrs-title">Contact us</div>
+      {% if settings.phone %}<div class="hrs-item"><span>Phone</span>{{ settings.phone }}</div>{% endif %}
+      {% if settings.email %}<div class="hrs-item"><span>Email</span>{{ settings.email }}</div>{% endif %}
+      {% if settings.website %}<div class="hrs-item"><span>Web</span>{{ settings.website }}</div>{% endif %}
+      {% if settings.address %}<div class="hrs-item"><span>Address</span><div>{% for line in settings.address.splitlines() %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div></div>{% endif %}
+    </div>
+  </div>
+</div>
+{{ status_script() }}
+<style>
+.hrs-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw; display: flex; flex-direction: column; gap: 4vh; }
+.hrs-s .hrs-head { display: flex; justify-content: space-between; align-items: center; gap: 3vw; }
+.hrs-s .hrs-name { font-size: 6vh; font-weight: 700; line-height: 1.1; }
+.hrs-s .hrs-status { display: flex; flex-direction: column; align-items: flex-end; gap: 1vh; white-space: nowrap; }
+.hrs-s .hrs-badge { font-size: 4vh; font-weight: 700; padding: .6vh 1.6vw; border-radius: 5vh; color: #fff; }
+.hrs-s .hrs-open { background: #1c8a43; } .hrs-s .hrs-shut { background: #b8322a; }
+.hrs-s .hrs-next { font-size: 3vh; opacity: .8; }
+.hrs-s .hrs-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; }
+.hrs-s .hrs-title { font-size: 3.4vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.5vh; }
+.hrs-s table { width: 100%; border-collapse: collapse; font-size: 3.8vh; }
+.hrs-s td { padding: 1.1vh 1.2vw; }
+.hrs-s td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.hrs-s tr.hrs-today td { font-weight: 700; background: color-mix(in srgb, currentColor 12%, transparent); }
+.hrs-s tr.hrs-today td:first-child { border-radius: 1.2vh 0 0 1.2vh; } .hrs-s tr.hrs-today td:last-child { border-radius: 0 1.2vh 1.2vh 0; }
+.hrs-s .hrs-note { font-size: 2.8vh; opacity: .75; margin-top: 2vh; padding-left: 1.2vw; }
+.hrs-s .hrs-item { font-size: 4.2vh; line-height: 1.3; margin-bottom: 3vh; overflow-wrap: anywhere; }
+.hrs-s .hrs-item span { display: block; font-size: 2.4vh; opacity: .65; }
+</style>
