@@ -22,6 +22,11 @@ sudo apt-get install -y --no-install-recommends \
   fonts-noto-core fonts-noto-color-emoji fonts-dejavu-core
 
 echo "== Installing the signage service =="
+# Remove the service from before the project was renamed, if present.
+if [ -f /etc/systemd/system/asi-signage.service ]; then
+  sudo systemctl disable --now asi-signage.service || true
+  sudo rm -f /etc/systemd/system/asi-signage.service
+fi
 sudo tee /etc/systemd/system/dsign.service >/dev/null <<EOF
 [Unit]
 Description=dsign server
@@ -46,7 +51,7 @@ echo "== Setting the screen to start the player at boot =="
 chmod +x "$DIR/kiosk.sh"
 sudo raspi-config nonint do_boot_behaviour B2   # boot to console, logged in
 PROFILE="$HOME/.bash_profile"
-if ! grep -q "dsign kiosk" "$PROFILE" 2>/dev/null; then
+if ! grep -q "$DIR/kiosk.sh" "$PROFILE" 2>/dev/null; then
   cat >>"$PROFILE" <<EOF
 
 # dsign kiosk: start the full-screen player on the HDMI screen
