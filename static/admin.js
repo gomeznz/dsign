@@ -203,6 +203,7 @@
         el("h2", {}, [p.name, status]),
         el("p", { class: "muted", text: p.description }),
         grid,
+        el("button", { text: "Preview", style: "float:right", onclick: function () { showPreview(p); } }),
         el("button", { class: "primary", text: "Save", onclick: function () {
           var settings = {};
           p.fields.forEach(function (f) { if (f.type === "image") return; var i = inputs[f.key]; settings[f.key] = f.type === "checkbox" ? (i.checked ? "1" : "0") : i.value; });
@@ -212,6 +213,26 @@
         } })
       ]));
     });
+  }
+
+  function showPreview(p) {
+    var url = "/preview/" + p.id;
+    var close = function () { back.remove(); document.removeEventListener("keydown", onKey); };
+    var onKey = function (e) { if (e.key === "Escape") close(); };
+    var back = el("div", { class: "modal", onclick: function (e) { if (e.target === back) close(); } }, [
+      el("div", { class: "modal-box" }, [
+        el("div", { class: "modal-head" }, [
+          el("b", { text: "Preview: " + p.name }),
+          el("span", { class: "muted", text: "Shows the saved settings. Save first to see changes." }),
+          el("span", { class: "spacer" }),
+          el("a", { href: url, target: "_blank", text: "Open full size" }),
+          el("button", { class: "small", text: "Close", onclick: close })
+        ]),
+        el("iframe", { src: url, title: "Preview of " + p.name })
+      ])
+    ]);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(back);
   }
 
   // ---------------------------------------------------------------- settings

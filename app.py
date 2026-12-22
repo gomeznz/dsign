@@ -431,6 +431,36 @@ def admin():
     return render_template("admin.html")
 
 
+@app.route("/preview/<pid>")
+@login_required
+def preview(pid):
+    """Show one plug-in straight away, whether or not it is on the screen."""
+    if pid not in PLUGINS:
+        abort(404)
+    p = PLUGINS[pid]
+    st = p.state()
+    # Plug-ins that are not on the screen are not refreshed in the background,
+    # so fetch now if there is no recent data to preview.
+    if p.fetch and time.time() - (st["fetched_at"] or 0) >= p.interval:
+        try:
+            data = p.fetch(p.settings())
+            q("UPDATE plugin_state SET data=?, fetched_at=?, error='' "
+              "WHERE plugin=?", (json.dumps(data), time.time(), pid))
+        except Exception as e:
+            q("UPDATE plugin_state SET error=? WHERE plugin=?",
+              ("%s: %s" % (type(e).__name__, e), pid))
+    gradient = get_setting("bar_gradient") == "1"
+    bar_bg = ("linear-gradient(to %s, %s, %s)" % (
+        get_setting("bar_dir"), get_setting("bar_bg"), get_setting("bar_bg2"))
+        if gradient else get_setting("bar_bg"))
+    return render_template(
+        "preview.html", p=p, style=p.style(), bar_bg=bar_bg,
+        bar_fg=get_setting("bar_fg"), hidden=not p.is_active(),
+        error=p.state()["error"],
+        slide=p.render("slide") if "slide" in p.views else "",
+        widget=p.render("widget") if "widget" in p.views else "")
+
+
 @app.route("/api/admin/state")
 @login_required
 def admin_state():

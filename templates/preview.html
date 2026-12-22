@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview: {{ p.name }}</title>
+<script src="/static/vendor/qrcode.js"></script>
+<style>
+html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+  font-family: "Inter", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; }
+#wrap { display: flex; flex-direction: column; height: 100vh; }
+.bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 8vh; font-size: 3.2vh;
+  background: {{ bar_bg }}; color: {{ bar_fg }}; box-sizing: border-box; overflow: hidden; }
+.bar .widget { flex: 0 0 auto; display: flex; align-items: center; height: 100%; padding: 0 2vw; box-sizing: border-box; }
+#stage { position: relative; flex: 1 1 auto; min-height: 0; background: #0b1017; overflow: hidden; }
+.plugin-error { padding: 4vh; font-size: 3vh; opacity: .6; }
+.none { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3.4vh; opacity: .6; text-align: center; padding: 0 8vw; }
+.flag { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: rgba(242,183,5,.95); color: #1a1300; font-size: 2.6vh; padding: 1vh 2vw; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  {% if widget %}<div class="bar"><div class="widget widget-{{ p.id }}" style="{{ style }}">{{ widget|safe }}</div></div>{% endif %}
+  <div id="stage">
+    {% if slide %}<div class="plugin-slide" style="height:100%;{{ style }}">{{ slide|safe }}</div>
+    {% else %}<div class="none">This plug-in only appears in a bar. Its bar entry is shown above.</div>{% endif %}
+    {% if error %}<div class="flag">Problem fetching data: {{ error }}</div>
+    {% elif hidden %}<div class="flag">Preview only: this plug-in is hidden on the screen right now because it has nothing to show.</div>{% endif %}
+  </div>
+</div>
+</body>
+</html>
