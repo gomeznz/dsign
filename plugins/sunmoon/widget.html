@@ -1,0 +1,5 @@
+{% from "_moon.html" import moon_svg with context %}
+{% if data %}
+<div class="sm-w"><span><i>Sunrise</i> <b>{{ data.sunrise }}</b></span><span><i>Sunset</i> <b>{{ data.sunset }}</b></span><span class="sm-m">{{ moon_svg(data) }} {{ data.moon }}</span></div>
+{% else %}<div class="sm-w"></div>{% endif %}
+<style>.sm-w { display: flex; gap: 1.2em; align-items: center; white-space: nowrap; } .sm-w i { font-style: normal; opacity: .7; } .sm-w .sm-m { display: flex; align-items: center; gap: .4em; } .sm-w .sm-moon { width: 1.5em; height: 1.5em; }</style>

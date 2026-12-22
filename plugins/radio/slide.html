@@ -1,0 +1,34 @@
+<div class="rad-s">
+  <div class="rad-head">{{ settings.heading }} <span>NOAA space weather</span></div>
+  {% if data %}
+  <div class="rad-tiles">
+    {% if data.sfi is not none %}<div class="rad-tile"><div class="rad-k">Solar flux</div><div class="rad-v">{{ data.sfi|round|int }}</div><div class="rad-n">{{ "High" if data.sfi >= 150 else "Moderate" if data.sfi >= 100 else "Low" }}</div></div>{% endif %}
+    <div class="rad-tile"><div class="rad-k">Kp index</div><div class="rad-v">{{ data.kp }}</div><div class="rad-n">{{ data.geo }}</div></div>
+    {% if data.a_index is not none %}<div class="rad-tile"><div class="rad-k">A index</div><div class="rad-v">{{ data.a_index }}</div><div class="rad-n">Geomagnetic, 24 h</div></div>{% endif %}
+    <div class="rad-tile{{ ' rad-alert' if data.r_scale }}"><div class="rad-k">Radio blackout</div><div class="rad-v">R{{ data.r_scale }}</div><div class="rad-n">{{ "None" if not data.r_scale else "Flare affecting HF" }}</div></div>
+    {% if data.wind is not none %}<div class="rad-tile"><div class="rad-k">Solar wind</div><div class="rad-v">{{ data.wind|round|int }}</div><div class="rad-n">km/s{% if data.bz is not none %} · Bz {{ "%+.0f"|format(data.bz) }} nT{% endif %}</div></div>{% endif %}
+  </div>
+  {% if settings.bands == "1" and data.bands %}
+  <table class="rad-bands">
+    <tr><th>Band</th><th>Day</th><th>Night</th></tr>
+    {% for b in data.bands %}<tr><td>{{ b.band }}</td><td class="rad-{{ b.day|lower }}">{{ b.day }}</td><td class="rad-{{ b.night|lower }}">{{ b.night }}</td></tr>{% endfor %}
+  </table>
+  <div class="rad-foot">Band outlook is a rule-of-thumb estimate from solar flux and Kp, not a path prediction.</div>
+  {% endif %}
+  {% else %}<div class="rad-foot">Waiting for data{% if error %} ({{ error }}){% endif %}</div>{% endif %}
+</div>
+<style>
+.rad-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw 3vh; display: flex; flex-direction: column; gap: 3vh; }
+.rad-s .rad-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; display: flex; justify-content: space-between; }
+.rad-s .rad-head span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.rad-s .rad-tiles { display: flex; gap: 1.6vw; }
+.rad-s .rad-tile { flex: 1; background: color-mix(in srgb, currentColor 8%, transparent); border-radius: 1.5vh; padding: 1.8vh 1.2vw; }
+.rad-s .rad-alert { outline: .5vh solid #e8730c; }
+.rad-s .rad-k { font-size: 2.4vh; opacity: .7; } .rad-s .rad-v { font-size: 8vh; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; } .rad-s .rad-n { font-size: 2.4vh; opacity: .8; }
+.rad-s .rad-bands { flex: 1; width: 100%; border-collapse: collapse; font-size: 4vh; }
+.rad-s .rad-bands th { text-align: left; font-size: 2.6vh; font-weight: 600; opacity: .65; text-transform: uppercase; letter-spacing: .06em; padding: 0 1vw 1vh; }
+.rad-s .rad-bands td { padding: 1.1vh 1vw; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.rad-s .rad-bands td:first-child { font-weight: 600; }
+.rad-s .rad-good { color: #5fe39a; font-weight: 700; } .rad-s .rad-fair { color: #f2c94c; font-weight: 700; } .rad-s .rad-poor { color: #ff7b6b; font-weight: 700; }
+.rad-s .rad-foot { font-size: 2.2vh; opacity: .6; }
+</style>

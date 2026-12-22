@@ -1,0 +1,18 @@
+{% macro script() %}
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  function update() {
+    if (!root.isConnected) { clearInterval(timer); return; }
+    root.querySelectorAll("[data-t]").forEach(function (el) {
+      var mins = Math.max(0, Math.round((Date.now() - new Date(el.dataset.t)) / 60000)), d = new Date(el.dataset.t), h = d.getHours();
+      var clock = ((h % 12) || 12) + ":" + ("0" + d.getMinutes()).slice(-2) + (h < 12 ? " am" : " pm");
+      el.textContent = mins < 2 ? "just now" : mins < 60 ? mins + " minutes ago" : mins < 120 ? "1 hour ago"
+        : mins < 1440 ? Math.floor(mins / 60) + " hours ago, at " + clock
+        : mins < 2880 ? "yesterday at " + clock : Math.floor(mins / 1440) + " days ago";
+    });
+  }
+  var timer = setInterval(update, 30000); update();
+})();
+</script>
+{% endmacro %}

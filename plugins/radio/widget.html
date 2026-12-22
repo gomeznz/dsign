@@ -1,0 +1,4 @@
+{% if data %}
+<div class="rad-w">{% if data.sfi is not none %}<span><i>SFI</i> <b>{{ data.sfi|round|int }}</b></span>{% endif %}<span><i>Kp</i> <b>{{ data.kp }}</b></span>{% if data.a_index is not none %}<span><i>A</i> <b>{{ data.a_index }}</b></span>{% endif %}<span><i>Geomagnetic</i> <b>{{ data.geo }}</b></span>{% if data.r_scale %}<span class="rad-alert"><b>R{{ data.r_scale }} radio blackout</b></span>{% endif %}</div>
+{% else %}<div class="rad-w"><span><i>Radio conditions: waiting for data</i></span></div>{% endif %}
+<style>.rad-w { display: flex; gap: 1.2em; white-space: nowrap; } .rad-w i { font-style: normal; opacity: .7; } .rad-w .rad-alert { color: #ff9d4d; }</style>

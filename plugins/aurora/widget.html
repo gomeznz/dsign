@@ -1,0 +1,4 @@
+{% if data %}{% set t = data.nights[0] %}
+<div class="aur-w"><span class="aur-lbl">Aurora {{ t.label|lower }}:</span> <b class="aur-l{{ t.score }}">{{ t.text }}</b> <span class="aur-lbl">(Kp up to {{ t.kp }})</span></div>
+{% else %}<div class="aur-w"><span class="aur-lbl">Aurora: waiting for data</span></div>{% endif %}
+<style>.aur-w { white-space: nowrap; } .aur-w .aur-lbl { opacity: .75; } .aur-w .aur-l2, .aur-w .aur-l3 { color: #5fe39a; } .aur-w .aur-l4 { color: #d18bff; }</style>

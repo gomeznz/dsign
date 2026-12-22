@@ -1,0 +1,32 @@
+{% from "_moon.html" import moon_svg with context %}
+<div class="sm-s">
+  {% if data %}
+  <div class="sm-col">
+    <div class="sm-head">Sun · {{ settings.place }}</div>
+    <div class="sm-pair"><div><span>Sunrise</span>{{ data.sunrise }}</div><div><span>Sunset</span>{{ data.sunset }}</div></div>
+    <div class="sm-line"><span>Day length</span>{{ data.length }}</div>
+    <div class="sm-note">{{ data.change }}</div>
+    <div class="sm-note">First light {{ data.first_light }} · Last light {{ data.last_light }}</div>
+  </div>
+  <div class="sm-col sm-mooncol">
+    <div class="sm-head">Moon</div>
+    <div class="sm-moonrow">{{ moon_svg(data) }}<div><div class="sm-phase">{{ data.moon }}</div><div class="sm-note">{{ data.lit }}% lit</div></div></div>
+    {% if data.full_first %}
+    <div class="sm-note">Full moon {{ data.next_full }} · New moon {{ data.next_new }}</div>
+    {% else %}
+    <div class="sm-note">New moon {{ data.next_new }} · Full moon {{ data.next_full }}</div>
+    {% endif %}
+  </div>
+  {% else %}<div class="sm-note">Working it out…</div>{% endif %}
+</div>
+<style>
+.sm-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; }
+.sm-s .sm-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3vh; }
+.sm-s .sm-pair { display: flex; gap: 4vw; font-size: 8vh; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.sm-s .sm-pair span, .sm-s .sm-line span { display: block; font-size: 2.6vh; font-weight: 400; opacity: .65; }
+.sm-s .sm-line { font-size: 5.5vh; font-weight: 700; margin-top: 3vh; }
+.sm-s .sm-note { font-size: 3vh; opacity: .8; margin-top: 1.2vh; }
+.sm-s .sm-moonrow { display: flex; align-items: center; gap: 3vw; margin-bottom: 3vh; }
+.sm-s .sm-moon { width: 26vh; height: 26vh; flex: 0 0 auto; }
+.sm-s .sm-phase { font-size: 5.5vh; font-weight: 700; line-height: 1.15; }
+</style>

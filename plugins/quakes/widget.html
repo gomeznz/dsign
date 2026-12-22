@@ -1,0 +1,5 @@
+{% from "_script.html" import script with context %}
+{% set quakes = data.quakes if data else [] %}
+<div class="qk-w">{% if quakes %}{% set q = quakes[0] %}<span class="qk-lbl">Earthquake:</span> <b>M{{ q.mag }}</b> {{ q.where }}, <span data-t="{{ q.t }}"></span>{% else %}<span class="qk-lbl">No recent earthquakes</span>{% endif %}</div>
+{{ script() }}
+<style>.widget-quakes { flex: 0 1 auto; min-width: 0; } .qk-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .qk-w .qk-lbl { opacity: .75; }</style>

@@ -1,0 +1,14 @@
+{# Draws the moon's lit part. In the southern hemisphere the moon appears
+   upside down compared with the north, so the lit side is mirrored. #}
+{% macro moon_svg(data) %}
+{% set f = data.fraction %}
+{% set c = plugin.terminator(f) %}
+<svg class="sm-moon" viewBox="-52 -52 104 104" aria-label="{{ data.moon }}">
+  <circle r="50" fill="#1d2633"/>
+  {% set lit_right = (f < 0.5) != data.south %}
+  <g transform="scale({{ 1 if lit_right else -1 }},1)">
+    <path fill="#f4f1e4" d="M0,-50 A50,50 0 0 1 0,50 A{{ (c|abs * 50)|round(2) }},50 0 0 {{ 0 if c > 0 else 1 }} 0,-50 Z"/>
+  </g>
+  <circle r="50" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+</svg>
+{% endmacro %}

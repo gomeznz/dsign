@@ -1,0 +1,31 @@
+<div class="aur-s">
+  <div class="aur-head">Aurora forecast · {{ settings.place }} <span>NOAA Kp forecast</span></div>
+  {% if data %}{% set t = data.nights[0] %}
+  <div class="aur-main aur-l{{ t.score }}">
+    <div class="aur-when">{{ t.label }}</div>
+    <div class="aur-chance">{{ t.text }}</div>
+    <div class="aur-hint">{{ data.hint }}</div>
+  </div>
+  <div class="aur-row">
+    {% for n in data.nights %}
+    <div class="aur-night aur-l{{ n.score }}"><div class="aur-nl">{{ n.label }}</div><div class="aur-nt">{{ n.text }}</div><div class="aur-nk">Kp up to {{ n.kp }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="aur-foot">{{ data.dark }} · Kp now {{ data.kp_now }}{% if data.bz is not none %} · Bz {{ "%+.0f"|format(data.bz) }} nT{% endif %}{% if data.wind is not none %} · Solar wind {{ data.wind|round|int }} km/s{% endif %}</div>
+  {% else %}<div class="aur-hint">Waiting for data{% if error %} ({{ error }}){% endif %}</div>{% endif %}
+</div>
+<style>
+.aur-s { height: 100%; box-sizing: border-box; padding: 5vh 6vw 4vh; display: flex; flex-direction: column; gap: 3vh; }
+.aur-s .aur-head { font-size: 3.6vh; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .08em; display: flex; justify-content: space-between; }
+.aur-s .aur-head span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.aur-s .aur-main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; border-left: 1.2vh solid #7a8794; padding-left: 2.5vw; }
+.aur-s .aur-when { font-size: 4vh; opacity: .75; }
+.aur-s .aur-chance { font-size: 11vh; font-weight: 800; line-height: 1.05; }
+.aur-s .aur-hint { font-size: 3.6vh; opacity: .85; margin-top: 1.5vh; line-height: 1.3; }
+.aur-s .aur-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+.aur-s .aur-night { border-top: .8vh solid #7a8794; background: color-mix(in srgb, currentColor 8%, transparent); border-radius: 0 0 1.5vh 1.5vh; padding: 1.5vh 1.2vw; }
+.aur-s .aur-nl { font-size: 2.6vh; opacity: .7; } .aur-s .aur-nt { font-size: 3.6vh; font-weight: 700; } .aur-s .aur-nk { font-size: 2.4vh; opacity: .7; }
+.aur-s .aur-l1 { border-color: #c9b458; } .aur-s .aur-l2 { border-color: #5fd08a; } .aur-s .aur-l3 { border-color: #2fd37a; } .aur-s .aur-l4 { border-color: #c56bff; }
+.aur-s .aur-main.aur-l2 .aur-chance, .aur-s .aur-main.aur-l3 .aur-chance { color: #5fe39a; } .aur-s .aur-main.aur-l4 .aur-chance { color: #d18bff; }
+.aur-s .aur-foot { font-size: 2.6vh; opacity: .7; }
+</style>
