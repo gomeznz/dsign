@@ -13,6 +13,7 @@
     <button class="tab active" data-tab="playlist">Playlist</button>
     <button class="tab" data-tab="plugins">Plug-ins</button>
     <button class="tab" data-tab="settings">Settings</button>
+    <button class="tab" data-tab="status">Status</button>
   </nav>
   <span class="spacer"></span>
   <span id="clock" class="muted"></span>
@@ -62,6 +63,43 @@
       <label>Current password<input id="pw-current" type="password" autocomplete="current-password"></label>
       <label>New password<input id="pw-new" type="password" autocomplete="new-password"></label>
       <button id="btn-password">Change password</button>
+    </div>
+  </section>
+  <section id="tab-status" hidden>
+    <div id="problems"></div>
+    <div class="card">
+      <h2>Live view <span id="live-state" class="status"></span></h2>
+      <div id="live-box"></div>
+      <p class="help">A mirror of what the screen is showing, updated every couple of seconds. It is not a camera: it cannot see whether the TV itself is switched on.</p>
+    </div>
+    <div class="card">
+      <h2>Health</h2>
+      <div id="health" class="stats"></div>
+    </div>
+    <div class="card">
+      <h2>Email alerts</h2>
+      <p class="muted">Sends one email when a problem has lasted three minutes (screen not responding, Pi too hot, storage nearly full, weak power supply, a plug-in failing for two hours) and another when it clears.</p>
+      <label class="check"><input id="al-on" type="checkbox"> Send email alerts</label>
+      <div class="grid">
+        <label>Send alerts to<input id="al-to" type="text" placeholder="you@example.co.nz"></label>
+        <label>Send from<input id="al-from" type="text" placeholder="sign@example.co.nz"></label>
+        <label>Mail server (SMTP)<input id="al-host" type="text" placeholder="smtp.example.co.nz"></label>
+        <label>Port<input id="al-port" type="number"></label>
+        <label>Security
+          <select id="al-sec"><option value="starttls">STARTTLS (usually port 587)</option><option value="ssl">SSL/TLS (usually port 465)</option><option value="none">None</option></select></label>
+        <label>Username<input id="al-user" type="text" autocomplete="off"></label>
+        <label>Password<input id="al-pass" type="password" autocomplete="new-password"></label>
+      </div>
+      <button class="primary" id="btn-alerts">Save</button>
+      <button id="btn-alerts-test">Save and send a test email</button>
+    </div>
+    <div class="card">
+      <h2>Backup and restore</h2>
+      <p class="muted">A backup is one file holding the playlist, every setting, the admin password and all uploaded media.</p>
+      <a class="button primary" href="/api/admin/backup">Download a backup</a>
+      <button id="btn-restore" class="danger">Restore from a backup…</button>
+      <input type="file" id="restore-file" accept=".zip" hidden>
+      <span id="restore-status" class="muted"></span>
     </div>
   </section>
 </main>

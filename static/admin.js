@@ -257,11 +257,87 @@
     if (!typing || !$("tab-settings").contains(active)) renderSettings();
   }
 
+  // ---------------------------------------------------------------- status
+  var healthTimer = null, alertsLoaded = false;
+  function size(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"; }
+  function span(sec) {
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+    return d ? d + " d " + h + " h" : h ? h + " h " + m + " min" : m + " min";
+  }
+  function stat(k, v, s, cls) { return el("div", { class: "stat " + (cls || "") }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "s", text: s || "" })]); }
+
+  function statusTab(on) {
+    clearInterval(healthTimer);
+    $("live-box").innerHTML = "";
+    if (!on) return;
+    $("live-box").appendChild(el("iframe", { src: "/?mirror=1", title: "Live view of the screen" }));
+    loadHealth();
+    healthTimer = setInterval(loadHealth, 10000);
+  }
+
+  function loadHealth() {
+    api("GET", "/api/admin/health").then(function (r) {
+      var h = r.health, s = h.screen, box = $("health"); box.innerHTML = "";
+      $("live-state").textContent = s.online ? "Screen responding" : "Screen not responding";
+      $("live-state").className = "status " + (s.online ? "ok" : "bad");
+      box.appendChild(stat("Screen", s.online ? "Responding" : "Not responding",
+        s.online ? (s.title ? "Showing: " + s.title : "Nothing in the playlist right now") + (s.w ? " · " + s.w + "×" + s.h : "")
+                 : (s.seen_ago === null ? "No check-in since the server started" : "Last check-in " + span(s.seen_ago) + " ago"), s.online ? "" : "bad"));
+      if (h.temp !== null) box.appendChild(stat("Pi temperature", h.temp.toFixed(0) + " °C", h.temp >= 80 ? "Too hot: it will slow down" : h.temp >= 70 ? "Warm" : "Normal", h.temp >= 80 ? "bad" : h.temp >= 70 ? "warn" : ""));
+      if (h.throttled !== null) {
+        var now = h.throttled & 0x1, past = h.throttled & 0x10000;
+        box.appendChild(stat("Power supply", now ? "Under voltage" : "OK", now ? "Use a better supply or cable" : past ? "Dipped low since the last boot" : "No dips since the last boot", now ? "bad" : past ? "warn" : ""));
+      }
+      var low = h.disk_free < Math.max(300 * 1048576, h.disk_total * 0.03);
+      box.appendChild(stat("Storage free", size(h.disk_free), "of " + size(h.disk_total) + " · media uses " + size(h.media_bytes), low ? "bad" : ""));
+      if (h.mem_total) box.appendChild(stat("Memory free", size(h.mem_free), "of " + size(h.mem_total), h.mem_free < h.mem_total * 0.08 ? "warn" : ""));
+      if (h.uptime !== null) box.appendChild(stat("Pi running for", span(h.uptime), "Server restarted " + span(h.server_uptime) + " ago"));
+      if (h.version) box.appendChild(stat("Version", h.version.split(",")[0], h.version.split(", ")[1] || ""));
+      var p = $("problems"); p.innerHTML = "";
+      if (h.problems.length) h.problems.forEach(function (t) { p.appendChild(el("div", { class: "problem", text: t })); });
+      else p.appendChild(el("div", { class: "allgood", text: "No problems found." }));
+      if (!alertsLoaded) {
+        alertsLoaded = true;
+        var a = r.alerts;
+        $("al-on").checked = a.alert_on === "1"; $("al-to").value = a.mail_to; $("al-from").value = a.mail_from;
+        $("al-host").value = a.smtp_host; $("al-port").value = a.smtp_port; $("al-sec").value = a.smtp_security;
+        $("al-user").value = a.smtp_user; $("al-pass").placeholder = a.smtp_pass_set ? "Saved. Leave blank to keep it" : "";
+      }
+    }).catch(fail);
+  }
+
+  function saveAlerts(test) {
+    api("POST", "/api/admin/alerts", {
+      alert_on: $("al-on").checked ? "1" : "0", mail_to: $("al-to").value, mail_from: $("al-from").value,
+      smtp_host: $("al-host").value, smtp_port: $("al-port").value, smtp_security: $("al-sec").value,
+      smtp_user: $("al-user").value, smtp_pass: $("al-pass").value, test: test
+    }).then(function () {
+      toast(test ? "Saved. Test email sent: check the inbox." : "Saved.");
+      if ($("al-pass").value) { $("al-pass").value = ""; $("al-pass").placeholder = "Saved. Leave blank to keep it"; }
+    }).catch(fail);
+  }
+  $("btn-alerts").addEventListener("click", function () { saveAlerts(false); });
+  $("btn-alerts-test").addEventListener("click", function () { toast("Sending…"); saveAlerts(true); });
+
+  $("btn-restore").addEventListener("click", function () { $("restore-file").click(); });
+  $("restore-file").addEventListener("change", function () {
+    var file = this.files[0]; this.value = "";
+    if (!file) return;
+    if (!confirm('Restore from "' + file.name + '"?\n\nThis replaces the current playlist, settings, admin password and all media with the contents of the backup. It cannot be undone.')) return;
+    var fd = new FormData(); fd.append("file", file);
+    $("restore-status").textContent = "Restoring…";
+    api("POST", "/api/admin/restore", fd, true).then(function () {
+      $("restore-status").textContent = "Restored. Restarting; sign in again in a few seconds.";
+      setTimeout(function () { location.href = "/login"; }, 6000);
+    }).catch(function (e) { $("restore-status").textContent = ""; fail(e); });
+  });
+
   // ---------------------------------------------------------------- events
   document.querySelectorAll(".tab").forEach(function (b) {
     b.addEventListener("click", function () {
       document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t === b); });
-      ["playlist", "plugins", "settings"].forEach(function (n) { $("tab-" + n).hidden = n !== b.dataset.tab; });
+      ["playlist", "plugins", "settings", "status"].forEach(function (n) { $("tab-" + n).hidden = n !== b.dataset.tab; });
+      statusTab(b.dataset.tab === "status");
     });
   });
 

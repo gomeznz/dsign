@@ -31,6 +31,9 @@ admin page on another computer or phone. All settings live in the admin page.
 - **Settings:** screen name, default image time, fade or cut, video sound,
   admin password.
 
+- **Status:** a live mirror of the screen, health figures for the Pi, email
+  alerts, and backup/restore.
+
 Changes reach the screen within about 20 seconds. Media and the database are
 in the `data` folder; copy that folder to back the sign up.
 
@@ -39,6 +42,14 @@ Notes:
   shows blank, that site blocks embedding.
 - On a Pi 3B, keep video to 1080p H.264 (.mp4) or smaller.
 - Keep the sign on your own network. Don't forward its port to the internet.
+
+Monitoring from outside: `http://<the Pi>/health` answers 200 with
+`{"ok": true}` when all is well and 503 when there is a problem. Point an
+uptime monitor at it to hear about the one thing the Pi cannot report itself:
+being switched off or off the network.
+
+The mail password for alerts is stored in the database on the Pi (and so in
+backups), not encrypted. Use a mailbox or app password made for the sign.
 
 Useful commands on the Pi:
 ```

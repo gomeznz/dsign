@@ -14,6 +14,13 @@ import json
 import os
 import re
 import secrets
+import shutil
+import smtplib
+import subprocess
+import sys
+import tempfile
+import zipfile
+from email.message import EmailMessage
 import sqlite3
 import threading
 import time
@@ -23,7 +30,7 @@ from functools import wraps
 import jinja2
 from markupsafe import escape
 from flask import (Flask, abort, jsonify, redirect, render_template, request,
-                   send_from_directory, session, url_for)
+                   send_file, send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -32,6 +39,8 @@ DATA = os.path.join(BASE, "data")
 MEDIA = os.path.join(DATA, "media")
 DB_PATH = os.path.join(DATA, "signage.db")
 PLUGIN_DIR = os.path.join(BASE, "plugins")
+TMP = os.path.join(DATA, "tmp")
+STARTED = time.time()
 BOOT_ID = str(int(time.time()))  # the player reloads itself when this changes
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
@@ -51,6 +60,15 @@ DEFAULT_SETTINGS = {
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 os.makedirs(MEDIA, exist_ok=True)
+# Keep big uploads and backups on the SD card: /tmp can be a small RAM disk.
+shutil.rmtree(TMP, ignore_errors=True)
+os.makedirs(TMP, exist_ok=True)
+tempfile.tempdir = TMP
+ALERT_DEFAULTS = {
+    "alert_on": "0", "smtp_host": "", "smtp_port": "587",
+    "smtp_security": "starttls", "smtp_user": "", "smtp_pass": "",
+    "mail_from": "", "mail_to": "",
+}
 
 
 # --------------------------------------------------------------------------
@@ -199,6 +217,7 @@ class Plugin:
 
 
 PLUGINS = {}
+FAILING_SINCE = {}   # plug-in id -> when its fetches started failing
 
 
 def load_plugins():
@@ -239,7 +258,9 @@ def fetch_loop():
                     q("UPDATE plugin_state SET data=?, fetched_at=?, error='',"
                       " refresh=0 WHERE plugin=?",
                       (json.dumps(data), time.time(), pid))
+                    FAILING_SINCE.pop(pid, None)
                 except Exception as e:
+                    FAILING_SINCE.setdefault(pid, time.time())
                     # retry in a minute rather than waiting a full interval
                     q("UPDATE plugin_state SET error=?, refresh=0, "
                       "fetched_at=? WHERE plugin=?",
@@ -366,6 +387,194 @@ def api_zone(zone):
             parts.append('<div class="widget widget-%s" style="%s">%s</div>'
                          % (pid, p.style(), p.render("widget")))
     return jsonify(html="".join(parts))
+
+
+# --------------------------------------------------------------------------
+# Screen status, health and alerts
+# --------------------------------------------------------------------------
+SCREEN = {"seen": 0.0, "id": None, "started": 0.0, "w": 0, "h": 0}
+
+
+@app.route("/api/screen", methods=["POST"])
+def api_screen():
+    """The Pi's own browser reports what it is showing. Only accepted from
+    the Pi itself, so opening the player on another computer changes nothing."""
+    if request.remote_addr not in ("127.0.0.1", "::1"):
+        return "", 204
+    j = request.get_json(silent=True) or {}
+    now = time.time()
+    if j.get("fresh") or j.get("id") != SCREEN["id"]:
+        SCREEN["started"] = now
+    SCREEN.update(seen=now, id=j.get("id"), w=int(j.get("w") or 0),
+                  h=int(j.get("h") or 0))
+    return "", 204
+
+
+def screen_status():
+    now = time.time()
+    online = now - SCREEN["seen"] < 75
+    title = ""
+    if online and SCREEN["id"] is not None:
+        row = q("SELECT title FROM items WHERE id=?", (SCREEN["id"],), one=True)
+        title = row["title"] if row else ""
+    return dict(online=online, id=SCREEN["id"] if online else None, title=title,
+                started=SCREEN["started"], elapsed=round(now - SCREEN["started"], 1),
+                seen_ago=int(now - SCREEN["seen"]) if SCREEN["seen"] else None,
+                w=SCREEN["w"], h=SCREEN["h"])
+
+
+def _read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+_slow = {"at": 0.0, "throttled": None, "version": ""}
+
+
+def _slow_facts():
+    """Things that need a helper program; refreshed at most twice a minute."""
+    if time.time() - _slow["at"] < 30:
+        return _slow
+    _slow["at"] = time.time()
+    try:
+        out = subprocess.run(["vcgencmd", "get_throttled"], capture_output=True,
+                             text=True, timeout=3).stdout
+        _slow["throttled"] = int(out.strip().split("=")[1], 16)
+    except Exception:
+        _slow["throttled"] = None
+    try:
+        _slow["version"] = subprocess.run(
+            ["git", "-C", BASE, "log", "-1", "--format=%h, %cd",
+             "--date=format:%d %b %Y %H:%M"], capture_output=True, text=True,
+            timeout=3).stdout.strip()
+    except Exception:
+        _slow["version"] = ""
+    return _slow
+
+
+def health():
+    slow = _slow_facts()
+    temp = _read("/sys/class/thermal/thermal_zone0/temp")
+    mem = {}
+    for line in _read("/proc/meminfo").splitlines():
+        parts = line.split()
+        if parts and parts[0] in ("MemTotal:", "MemAvailable:"):
+            mem[parts[0]] = int(parts[1]) * 1024
+    disk = shutil.disk_usage(DATA)
+    media = sum(e.stat().st_size for e in os.scandir(MEDIA) if e.is_file())
+    uptime = _read("/proc/uptime").split()
+    h = dict(
+        screen=screen_status(),
+        temp=round(int(temp) / 1000, 1) if temp.lstrip("-").isdigit() else None,
+        mem_total=mem.get("MemTotal:"), mem_free=mem.get("MemAvailable:"),
+        disk_total=disk.total, disk_free=disk.free, media_bytes=media,
+        uptime=int(float(uptime[0])) if uptime else None,
+        server_uptime=int(time.time() - STARTED),
+        load=round(os.getloadavg()[0], 2), throttled=slow["throttled"],
+        version=slow["version"])
+    h["problems"] = list(find_problems(h).values())
+    return h
+
+
+def find_problems(h):
+    """Current problems as {key: message}. Used for the admin page and alerts."""
+    out = {}
+    scr = h["screen"]
+    if not scr["online"] and h["server_uptime"] > 180:
+        mins = (scr["seen_ago"] or h["server_uptime"]) // 60
+        out["screen"] = ("The screen's browser has not checked in for %d "
+                         "minutes. It may have crashed or frozen." % mins)
+    if h["temp"] is not None and h["temp"] >= 80:
+        out["temp"] = "The Pi is running hot (%.0f °C)." % h["temp"]
+    if h["disk_free"] < max(300 * 1024 ** 2, h["disk_total"] * 0.03):
+        out["disk"] = ("Storage is nearly full (%d MB free)."
+                       % (h["disk_free"] // 1024 ** 2))
+    if h["throttled"] is not None and h["throttled"] & 0x1:
+        out["power"] = ("The Pi's power supply is under voltage. Use a better "
+                        "power supply or cable.")
+    for pid, since in list(FAILING_SINCE.items()):
+        if time.time() - since > 2 * 3600 and pid in PLUGINS:
+            out["plugin:" + pid] = (
+                "The %s plug-in has not been able to fetch data for %d hours."
+                % (PLUGINS[pid].name, (time.time() - since) // 3600))
+    return out
+
+
+def alert_settings():
+    return {k: get_setting(k, v) for k, v in ALERT_DEFAULTS.items()}
+
+
+def send_mail(subject, body, cfg=None):
+    cfg = cfg or alert_settings()
+    if not cfg["smtp_host"] or not cfg["mail_to"]:
+        raise RuntimeError("Fill in the mail server and the address to send to.")
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = cfg["mail_from"] or cfg["smtp_user"] or cfg["mail_to"]
+    msg["To"] = cfg["mail_to"]
+    msg.set_content(body)
+    port = int(cfg["smtp_port"] or 587)
+    if cfg["smtp_security"] == "ssl":
+        server = smtplib.SMTP_SSL(cfg["smtp_host"], port, timeout=20)
+    else:
+        server = smtplib.SMTP(cfg["smtp_host"], port, timeout=20)
+    with server:
+        if cfg["smtp_security"] == "starttls":
+            server.starttls()
+        if cfg["smtp_user"]:
+            server.login(cfg["smtp_user"], cfg["smtp_pass"])
+        server.send_message(msg)
+
+
+def alert_tick(counts):
+    """One pass of the alert check. `counts` remembers how many passes in a
+    row each problem has been seen."""
+    if get_setting("alert_on", "0") != "1":
+        counts.clear()
+        return
+    now = find_problems(health())
+    alerted = json.loads(get_setting("alerts_active", "{}") or "{}")
+    name = get_setting("screen_name")
+    for key, text in now.items():
+        counts[key] = counts.get(key, 0) + 1
+        if counts[key] >= 3 and key not in alerted:
+            send_mail("%s: problem" % name,
+                      "%s\n\nSent by the dsign sign \"%s\"." % (text, name))
+            alerted[key] = text
+            set_setting("alerts_active", json.dumps(alerted))
+    for key in [k for k in alerted if k not in now]:
+        send_mail("%s: recovered" % name,
+                  "This problem has cleared:\n\n%s" % alerted[key])
+        del alerted[key]
+        set_setting("alerts_active", json.dumps(alerted))
+    for key in [k for k in counts if k not in now]:
+        del counts[key]
+
+
+def alert_loop():
+    """Once a minute: email when a problem has lasted three minutes, and
+    again when it clears. One email per problem, not one per minute."""
+    counts = {}
+    while True:
+        time.sleep(60)
+        try:
+            alert_tick(counts)
+        except Exception:
+            traceback.print_exc()
+
+
+threading.Thread(target=alert_loop, daemon=True).start()
+
+
+@app.route("/health")
+def public_health():
+    """For an outside monitor (it can notice when the whole Pi is off, which
+    the Pi itself cannot report). Says only whether all is well."""
+    ok = not find_problems(health())
+    return jsonify(ok=ok), 200 if ok else 503
 
 
 # --------------------------------------------------------------------------
@@ -636,6 +845,131 @@ def admin_plugin_image(pid, key):
       "ON CONFLICT(plugin,key) DO UPDATE SET value=excluded.value",
       (pid, key, stored))
     return jsonify(ok=True, value=stored)
+
+
+@app.route("/api/admin/screen")
+@login_required
+def admin_screen():
+    return jsonify(screen_status())
+
+
+@app.route("/api/admin/health")
+@login_required
+def admin_health():
+    cfg = alert_settings()
+    cfg["smtp_pass_set"] = bool(cfg.pop("smtp_pass"))
+    return jsonify(health=health(), alerts=cfg)
+
+
+@app.route("/api/admin/alerts", methods=["POST"])
+@login_required
+def admin_alerts():
+    j = request.get_json(force=True)
+    for k in ALERT_DEFAULTS:
+        if k not in j or (k == "smtp_pass" and not j[k]):
+            continue   # a blank password box means "keep the saved one"
+        v = str(j[k]).strip()
+        if k == "smtp_security" and v not in ("starttls", "ssl", "none"):
+            continue
+        if k == "alert_on":
+            v = "1" if v == "1" else "0"
+        set_setting(k, v)
+    if j.get("test"):
+        try:
+            send_mail("%s: test email" % get_setting("screen_name"),
+                      "Email alerts from your dsign sign are working.")
+        except Exception as e:
+            return jsonify(error="Could not send: %s" % e), 400
+    return jsonify(ok=True)
+
+
+@app.route("/api/admin/backup")
+@login_required
+def admin_backup():
+    """Everything needed to rebuild the sign: database plus uploaded media."""
+    files = [e for e in os.scandir(MEDIA) if e.is_file()]
+    need = sum(e.stat().st_size for e in files) + os.path.getsize(DB_PATH)
+    if shutil.disk_usage(DATA).free < need + 50 * 1024 ** 2:
+        return ("Not enough free space on the Pi to build the backup file. "
+                "Delete some media and try again."), 507
+    snap = os.path.join(TMP, "snap-%s.db" % secrets.token_hex(4))
+    out = os.path.join(TMP, "backup-%s.zip" % secrets.token_hex(4))
+    src, dst = sqlite3.connect(DB_PATH), sqlite3.connect(snap)
+    src.backup(dst)
+    src.close()
+    dst.close()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
+        z.write(snap, "signage.db")
+        z.writestr("manifest.json", json.dumps(
+            {"app": "dsign", "made": datetime.datetime.now().isoformat()}))
+        for e in files:
+            z.write(e.path, "media/" + e.name)
+    os.remove(snap)
+    resp = send_file(out, as_attachment=True, download_name="dsign-backup-%s.zip"
+                     % datetime.date.today().isoformat())
+    resp.call_on_close(lambda: os.path.exists(out) and os.remove(out))
+    return resp
+
+
+def restart_server():
+    """Replace this process with a fresh copy of the server."""
+    os.closerange(3, 4096)   # let go of the network port and open files first
+    os.execv(sys.executable, [sys.executable] + sys.argv)
+
+
+@app.route("/api/admin/restore", methods=["POST"])
+@login_required
+def admin_restore():
+    f = request.files.get("file")
+    if not f:
+        return jsonify(error="Choose a backup file."), 400
+    path = os.path.join(TMP, "restore-%s.zip" % secrets.token_hex(4))
+    newdb = path + ".db"
+    f.save(path)
+    try:
+        with zipfile.ZipFile(path) as z:
+            names = z.namelist()
+            if "signage.db" not in names or "manifest.json" not in names:
+                return jsonify(error="That is not a dsign backup file."), 400
+            with z.open("signage.db") as src, open(newdb, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            try:
+                con = sqlite3.connect(newdb)
+                con.execute("SELECT count(*) FROM items")
+                con.execute("SELECT count(*) FROM settings")
+                con.close()
+            except sqlite3.Error:
+                return jsonify(error="The backup's database is damaged."), 400
+            if z.testzip() is not None:
+                return jsonify(error="The backup file is damaged."), 400
+            # Checks passed: swap the media, then the database.
+            for e in list(os.scandir(MEDIA)):
+                if e.is_file():
+                    os.remove(e.path)
+            for name in names:
+                base = os.path.basename(name)
+                ext = os.path.splitext(base)[1].lower()
+                if not name.startswith("media/") or not base \
+                        or secure_filename(base) != base \
+                        or ext not in IMAGE_EXT | VIDEO_EXT:
+                    continue
+                with z.open(name) as src, \
+                        open(os.path.join(MEDIA, base), "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+        shutil.copyfile(DB_PATH, DB_PATH + ".before-restore")
+        os.replace(newdb, DB_PATH)
+        for extra in ("-wal", "-shm"):
+            if os.path.exists(DB_PATH + extra):
+                os.remove(DB_PATH + extra)
+    except zipfile.BadZipFile:
+        return jsonify(error="That is not a dsign backup file."), 400
+    finally:
+        for leftover in (path, newdb):
+            if os.path.exists(leftover):
+                os.remove(leftover)
+    # Start again from the restored database (new password, settings, playlist).
+    threading.Timer(1.0, restart_server).start()
+    return jsonify(ok=True)
 
 
 @app.route("/api/admin/settings", methods=["POST"])
