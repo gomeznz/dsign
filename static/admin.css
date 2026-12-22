@@ -10,7 +10,7 @@ header .muted { color: #9aa6b6; }
 nav { display: flex; gap: 4px; }
 .tab { background: none; border: 0; color: #c8d1dd; padding: 8px 14px; border-radius: 6px; font: inherit; cursor: pointer; }
 .tab.active { background: #263242; color: #fff; }
-main { max-width: 980px; margin: 0 auto; padding: 20px; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px; }
 h2 { font-size: 16px; margin: 0 0 12px; }
 .muted { color: var(--muted); }
 .error { color: var(--danger); }
@@ -53,6 +53,20 @@ button.small { padding: 4px 10px; font-size: 13px; }
 .sched-panel .days label { display: flex; gap: 4px; align-items: center; margin: 0; color: var(--text); }
 .sched-panel label { margin: 0; }
 
+.plugwrap { display: flex; gap: 20px; align-items: flex-start; }
+#plugins { flex: 1; min-width: 0; }
+#plugin-nav { display: block; flex: 0 0 210px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+#plugin-nav a { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 14px; }
+#plugin-nav a:hover { background: #eef2f7; }
+.dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #c5ccd6; }
+.dot.on { background: #1c7c3c; } .dot.bad { background: var(--danger); }
+.plugin { scroll-margin-top: 12px; transition: box-shadow .3s; }
+.plugin.flash { box-shadow: 0 0 0 3px var(--accent); }
+@media (max-width: 760px) {
+  .plugwrap { display: block; }
+  #plugin-nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px; }
+  #plugin-nav a { padding: 5px 9px; font-size: 13px; }
+}
 .plugin h2 { display: flex; align-items: center; gap: 10px; }
 .status { font-size: 12px; font-weight: 400; }
 .status.ok { color: #1c7c3c; } .status.bad { color: var(--danger); }

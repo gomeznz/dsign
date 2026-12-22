@@ -146,7 +146,16 @@
     var sel = $("sel-plugin");
     sel.innerHTML = '<option value="">Add plug-in slide…</option>';
     var box = $("plugins"); box.innerHTML = "";
-    state.plugins.forEach(function (p) {
+    var nav = $("plugin-nav"); nav.innerHTML = "";
+    state.plugins.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).forEach(function (p) {
+      var dot = p.has_fetch && p.in_use && p.error ? "bad" : p.in_use ? "on" : "";
+      nav.appendChild(el("a", { href: "#plugin-" + p.id, title: dot === "bad" ? "Problem fetching data" : dot === "on" ? "On the screen" : "Not in use",
+        onclick: function (e) {
+          e.preventDefault();
+          var card = document.getElementById("plugin-" + p.id);
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+          card.classList.add("flash"); setTimeout(function () { card.classList.remove("flash"); }, 1200);
+        } }, [el("span", { class: "dot " + dot }), p.name]));
       if (p.views.indexOf("slide") >= 0) sel.appendChild(el("option", { value: p.id, text: p.name }));
 
       var status = null;
@@ -199,7 +208,7 @@
       grid.appendChild(el("label", { class: "check wide" }, [cOn, "Use custom colours for this plug-in"]));
       grid.appendChild(el("label", {}, ["Background colour", cBg]));
       grid.appendChild(el("label", {}, ["Text colour", cFg]));
-      box.appendChild(el("div", { class: "card plugin" }, [
+      box.appendChild(el("div", { class: "card plugin", id: "plugin-" + p.id }, [
         el("h2", {}, [p.name, status]),
         el("p", { class: "muted", text: p.description }),
         grid,
